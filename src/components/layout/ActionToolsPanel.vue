@@ -18,16 +18,20 @@ type ToolEvent =
   | 'openMemberManagement'
   | 'openChatRecord'
   | 'openMessageExport'
+  | 'openRecapStudio'
 
 const emit = defineEmits<{
   (e: ToolEvent): void
 }>()
 
 function handleToolClick(event: ToolEvent) {
-  emit(event)
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur()
+  }
   if (isHeaderMode.value) {
     isToolsPanelOpen.value = false
   }
+  emit(event)
 }
 
 function handleDocumentMouseDown(event: MouseEvent) {
@@ -77,6 +81,15 @@ const tools = [
     hoverColor: 'group-hover:text-green-500',
     miniHoverBg: 'hover:text-green-500',
     labelKey: 'analysis.messageExport.title',
+    labelText: '',
+  },
+  {
+    event: 'openRecapStudio' as const,
+    icon: 'i-heroicons-sparkles',
+    hoverColor: 'group-hover:text-pink-500',
+    miniHoverBg: 'hover:text-pink-500',
+    labelKey: '',
+    labelText: '年度记忆画册',
   },
 ]
 
@@ -87,6 +100,7 @@ const headerTools = [
     hoverColor: 'group-hover:text-indigo-500',
     miniHoverBg: 'hover:text-indigo-500',
     labelKey: 'analysis.tooltip.semanticIndex',
+    labelText: '',
   },
   {
     event: 'openMessageExport' as const,
@@ -94,6 +108,15 @@ const headerTools = [
     hoverColor: 'group-hover:text-green-500',
     miniHoverBg: 'hover:text-green-500',
     labelKey: 'analysis.messageExport.title',
+    labelText: '',
+  },
+  {
+    event: 'openRecapStudio' as const,
+    icon: 'i-heroicons-sparkles',
+    hoverColor: 'group-hover:text-pink-500',
+    miniHoverBg: 'hover:text-pink-500',
+    labelKey: '',
+    labelText: '年度记忆画册',
   },
 ]
 
@@ -118,7 +141,12 @@ onBeforeUnmount(() => {
     <div
       class="no-capture flex flex-col items-center gap-0.5 rounded-l-lg border border-r-0 border-gray-200/60 bg-white py-1.5 shadow-sm dark:border-white/5 dark:bg-page-dark"
     >
-      <UTooltip v-for="tool in tools" :key="tool.event" :text="t(tool.labelKey)" :popper="{ placement: 'left' }">
+      <UTooltip
+        v-for="tool in tools"
+        :key="tool.event"
+        :text="tool.labelKey ? t(tool.labelKey) : tool.labelText || ''"
+        :popper="{ placement: 'left' }"
+      >
         <button
           class="flex h-7 w-7 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 dark:text-gray-500 dark:hover:bg-white/5"
           :class="tool.miniHoverBg"
@@ -146,8 +174,14 @@ onBeforeUnmount(() => {
   <!-- header 模式：点击更多后从右侧滑入；side 模式：面板常驻 -->
   <div v-else class="fixed right-0 z-40" :class="isHeaderMode ? 'top-14' : 'top-1/3'">
     <div
+      :inert="!isPanelVisible"
+      :aria-hidden="!isPanelVisible"
       class="absolute right-0 top-0 transition-all duration-250 ease-in-out"
-      :class="isPanelVisible ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-full opacity-0'"
+      :class="
+        isPanelVisible
+          ? 'visible translate-x-0 opacity-100'
+          : 'invisible pointer-events-none translate-x-full opacity-0'
+      "
     >
       <div
         ref="panelRef"
@@ -180,7 +214,7 @@ onBeforeUnmount(() => {
               class="h-3.5 w-3.5 text-gray-400 transition-colors dark:text-gray-500"
               :class="tool.hoverColor"
             />
-            <span class="whitespace-nowrap">{{ t(tool.labelKey) }}</span>
+            <span class="whitespace-nowrap">{{ tool.labelKey ? t(tool.labelKey) : tool.labelText }}</span>
           </button>
         </div>
       </div>

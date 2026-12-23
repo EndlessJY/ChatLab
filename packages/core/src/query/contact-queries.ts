@@ -1,4 +1,5 @@
 import type { DatabaseAdapter } from '../interfaces'
+import { getSqlTimeModifier } from '../timezone'
 import { hasColumn } from './filters'
 import { accumulateCoOccurrencePairs, accumulateSelectedCoOccurrencePairs } from './advanced/social'
 
@@ -210,7 +211,7 @@ export function getParticipantSessionFacts(
         MIN(CASE WHEN msg.sender_id = ? THEN msg.ts END) as firstOwnMessageTs,
         MAX(CASE WHEN msg.sender_id = ? THEN msg.ts END) as lastOwnMessageTs,
         COUNT(DISTINCT CASE
-          WHEN msg.sender_id = ? THEN strftime('%Y-%m-%d', msg.ts, 'unixepoch', 'localtime')
+          WHEN msg.sender_id = ? THEN strftime('%Y-%m-%d', msg.ts, 'unixepoch', '${getSqlTimeModifier()}')
         END) as activeDays
        FROM message msg
        JOIN member m ON msg.sender_id = m.id
@@ -263,7 +264,7 @@ export function getParticipantSetInteractionFacts(
         COUNT(*) as messageCount,
         MIN(msg.ts) as firstMessageTs,
         MAX(msg.ts) as lastMessageTs,
-        COUNT(DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', 'localtime')) as activeDays
+        COUNT(DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', '${getSqlTimeModifier()}')) as activeDays
        FROM message msg
        JOIN member m ON msg.sender_id = m.id
        WHERE ${nonSystemMessageCondition(db, 'msg', 'm')}
@@ -293,7 +294,7 @@ export function getParticipantSetInteractionFacts(
     .prepare(
       `SELECT
         msg.sender_id as memberId,
-        strftime('%Y-%m-%d', msg.ts, 'unixepoch', 'localtime') as activeDay
+        strftime('%Y-%m-%d', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') as activeDay
        FROM message msg
        JOIN member m ON msg.sender_id = m.id
        WHERE ${nonSystemMessageCondition(db, 'msg', 'm')}
@@ -555,7 +556,7 @@ export function getPrivateContactFacts(
 
   const monthRows = db
     .prepare(
-      `SELECT DISTINCT strftime('%Y-%m', msg.ts, 'unixepoch', 'localtime') as month
+      `SELECT DISTINCT strftime('%Y-%m', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') as month
        FROM message msg
        JOIN member m ON msg.sender_id = m.id
        WHERE ${nonSystemMessageCondition(db, 'msg', 'm')}${timeFilter.sql}

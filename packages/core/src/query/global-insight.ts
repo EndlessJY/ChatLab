@@ -1,5 +1,6 @@
 import { ChatType, MessageType, type AnnualSummaryRange, type ChatPlatform } from '@openchatlab/shared-types'
 import type { DatabaseAdapter } from '../interfaces'
+import { getSqlTimeModifier, getZonedDateParts } from '../timezone'
 import { buildContactKey, shouldScopeContactToSession } from './contact-identity'
 import { getNonSystemMembersForContacts, resolveOwnerMember, type ContactMemberRef } from './contact-queries'
 import { getSessionMeta, isChatSessionDb } from './session-queries'
@@ -87,7 +88,7 @@ export function getAnnualSummarySessionFacts(
   const ownerMessagesByDay = rowsToNumberRecord(
     db
       .prepare(
-        `SELECT strftime('%Y-%m-%d', msg.ts, 'unixepoch', 'localtime') as key, COUNT(*) as count
+        `SELECT strftime('%Y-%m-%d', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') as key, COUNT(*) as count
          FROM message msg
          WHERE msg.sender_id = ? AND msg.ts >= ? AND msg.ts <= ?
            AND msg.type NOT IN (${SYSTEM_MESSAGE_TYPES.join(', ')})
@@ -120,7 +121,7 @@ export function getAnnualSummarySessionFacts(
   const availableDataYears = (
     db
       .prepare(
-        `SELECT DISTINCT CAST(strftime('%Y', msg.ts, 'unixepoch', 'localtime') AS INTEGER) as year
+        `SELECT DISTINCT CAST(strftime('%Y', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') AS INTEGER) as year
          FROM message msg
          WHERE msg.sender_id = ? AND msg.type NOT IN (${SYSTEM_MESSAGE_TYPES.join(', ')})
          ORDER BY year DESC`
@@ -250,7 +251,7 @@ function getPrivateDirectContactsByDay(
 ): Record<string, string[]> {
   const rows = db
     .prepare(
-      `SELECT DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', 'localtime') as date
+      `SELECT DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') as date
        FROM message msg
        WHERE msg.sender_id IN (?, ?) AND msg.ts >= ? AND msg.ts <= ?
          AND msg.type NOT IN (${SYSTEM_MESSAGE_TYPES.join(', ')})
@@ -277,7 +278,7 @@ function getGroupDirectContactsByDay(
   const rows = db
     .prepare(
       `SELECT
-         strftime('%Y-%m-%d', msg.ts, 'unixepoch', 'localtime') as date,
+         strftime('%Y-%m-%d', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') as date,
          msg.sender_id as replySenderId,
          target.sender_id as targetSenderId
        FROM message msg
@@ -328,14 +329,18 @@ function listMonths(range: AnnualSummaryRange): string[] {
   if (range.mode === 'year' && range.year) {
     return Array.from({ length: 12 }, (_, index) => `${range.year}-${String(index + 1).padStart(2, '0')}`)
   }
-  const current = new Date(range.startTs * 1000)
-  current.setDate(1)
-  current.setHours(0, 0, 0, 0)
-  const end = new Date(range.endTs * 1000)
+  const start = getZonedDateParts(range.startTs)
+  const end = getZonedDateParts(range.endTs)
+  let year = start.year
+  let month = start.month
   const result: string[] = []
-  while (current <= end) {
-    result.push(`${current.getFullYear()}-${String(current.getMonth() + 1).padStart(2, '0')}`)
-    current.setMonth(current.getMonth() + 1)
+  while (year < end.year || (year === end.year && month <= end.month)) {
+    result.push(`${year}-${String(month).padStart(2, '0')}`)
+    month++
+    if (month > 12) {
+      month = 1
+      year++
+    }
   }
   return result
 }

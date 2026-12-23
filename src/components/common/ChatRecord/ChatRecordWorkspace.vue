@@ -15,8 +15,9 @@ import FilterPanel from './FilterPanel.vue'
 import MessageList from './MessageList.vue'
 import SessionTimeline from './SessionTimeline.vue'
 import ChatTopicsPanel from './ChatTopicsPanel.vue'
+import FtsSearchPanel from '@/components/wechat/FtsSearchPanel.vue'
 import type { ChatTopicHighlight } from './topic-highlight'
-import dayjs from 'dayjs'
+import { formatDate } from '@/utils/dateFormat'
 import type { ChatRecordQuery } from './types'
 import { preserveChatRecordSessionId, resolveChatRecordSessionId, scopeChatRecordQueryToSession } from './query-session'
 import { resolveChatRecordIndexAction, type ChatRecordIndexAction, type ChatRecordIndexState } from './workspace-state'
@@ -53,6 +54,7 @@ const isGeneratingIndex = ref(false)
 const timelineVersion = ref(0)
 const visibleDayKey = ref<string | null>(null)
 const highlightedTopic = ref<ChatTopicHighlight | null>(null)
+const showFtsModal = ref(false)
 let initializationVersion = 0
 
 const isPageMode = computed(() => props.mode === 'page')
@@ -126,7 +128,7 @@ function handleResetFilter() {
 
 function handleMessageTimestampsChange(timestamps: number[]) {
   if (!visibleDayKey.value && timestamps.length > 0) {
-    visibleDayKey.value = dayjs.unix(timestamps[timestamps.length - 1]!).format('YYYY-MM-DD')
+    visibleDayKey.value = formatDate(timestamps[timestamps.length - 1]!)
   }
   if (!localQuery.value.keywords?.length || !sessionsCache.value.length) {
     matchedSessionIds.value = undefined
@@ -142,7 +144,7 @@ function handleMessageTimestampsChange(timestamps: number[]) {
 }
 
 function handleVisibleMessageChange(payload: { id: number; timestamp: number }) {
-  visibleDayKey.value = dayjs.unix(payload.timestamp).format('YYYY-MM-DD')
+  visibleDayKey.value = formatDate(payload.timestamp)
   if (!sessionsCache.value.length) return
 
   let targetSession = sessionsCache.value.find(
@@ -207,6 +209,20 @@ async function generateIndex() {
   }
 }
 
+function handleFtsJump(payload: { sessionId: string; messageId: number; keyword: string }) {
+  showFtsModal.value = false
+  if (payload.sessionId && payload.sessionId !== effectiveSessionId.value) {
+    void sessionStore.selectSession(payload.sessionId)
+  }
+  localQuery.value = preserveChatRecordSessionId(
+    {
+      scrollToMessageId: payload.messageId,
+      keywords: payload.keyword ? [payload.keyword] : undefined,
+    },
+    { sessionId: payload.sessionId }
+  )
+}
+
 watch([() => props.active, fallbackSessionId, () => props.initialQuery], () => initializeWorkspace(), {
   immediate: true,
 })
@@ -218,6 +234,18 @@ watch([() => props.active, fallbackSessionId, () => props.initialQuery], () => i
       class="flex min-h-0 flex-1 flex-col overflow-hidden bg-white dark:bg-page-dark"
       data-testid="chat-record-workspace"
     >
+      <div class="flex items-center justify-end border-b border-gray-100 px-3 py-1 dark:border-gray-800">
+        <UButton
+          size="xs"
+          variant="ghost"
+          color="primary"
+          icon="i-heroicons-magnifying-glass"
+          @click="showFtsModal = true"
+        >
+          跨会话全文搜索
+        </UButton>
+      </div>
+
       <FilterPanel
         :query="localQuery"
         :session-id="effectiveSessionId || undefined"
@@ -316,6 +344,20 @@ watch([() => props.active, fallbackSessionId, () => props.initialQuery], () => i
         </Teleport>
       </div>
     </div>
+
+    <UModal v-model:open="showFtsModal" :ui="{ content: 'max-w-3xl h-[75vh]' }">
+      <template #content>
+        <div class="flex h-full flex-col overflow-hidden bg-white dark:bg-page-dark">
+          <div class="flex items-center justify-between border-b border-gray-200 px-4 py-2.5 dark:border-gray-700">
+            <h3 class="text-sm font-semibold text-gray-900 dark:text-white">跨会话全文搜索</h3>
+            <UButton icon="i-heroicons-x-mark" size="xs" variant="ghost" @click="showFtsModal = false" />
+          </div>
+          <div class="min-h-0 flex-1">
+            <FtsSearchPanel :session-id="effectiveSessionId" @jump-to-message="handleFtsJump" />
+          </div>
+        </div>
+      </template>
+    </UModal>
   </div>
 </template>
 

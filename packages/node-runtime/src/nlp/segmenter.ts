@@ -84,8 +84,14 @@ export function getJieba(dictType: DictType = 'default'): JiebaInstance {
       instance = Jieba.withDict(diskDict)
       console.error(`[NLP] jieba dict loaded: ${effectiveType} (${diskDict.length} bytes)`)
     } else {
-      instance = new Jieba()
-      console.warn(`[NLP] jieba dict missing: ${effectiveType}, fallback to built-in tokenizer`)
+      try {
+        const { dict: bundledDict } = require('@node-rs/jieba/dict')
+        instance = bundledDict ? Jieba.withDict(bundledDict) : new Jieba()
+        console.error(`[NLP] jieba bundled dict loaded (${effectiveType})`)
+      } catch {
+        instance = new Jieba()
+        console.warn(`[NLP] jieba dict missing: ${effectiveType}, fallback to built-in tokenizer`)
+      }
     }
     jiebaInstances.set(effectiveType, { instance, fromDiskDict: !!diskDict })
     return instance

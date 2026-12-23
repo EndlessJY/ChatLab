@@ -3,10 +3,11 @@ import { computed, ref, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const allTabs = [
-  { id: 'file', labelKey: 'home.tabs.file' },
-  { id: 'connectors', labelKey: 'settings.connectors.title' },
-  { id: 'cli', labelKey: 'home.tabs.cli' },
-  { id: 'api', labelKey: 'home.tabs.api' },
+  { id: 'wechat', labelKey: '', labelText: '微信导入' },
+  { id: 'file', labelKey: 'home.tabs.file', labelText: '' },
+  { id: 'connectors', labelKey: 'settings.connectors.title', labelText: '' },
+  { id: 'cli', labelKey: 'home.tabs.cli', labelText: '' },
+  { id: 'api', labelKey: 'home.tabs.api', labelText: '' },
 ] as const
 export type ImportTab = (typeof allTabs)[number]['id']
 
@@ -14,6 +15,7 @@ const props = defineProps<{
   modelValue: ImportTab
   showConnectors: boolean
   syncError: boolean
+  showWeChatDirect?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -21,7 +23,13 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
-const tabs = computed(() => allTabs.filter((tab) => tab.id !== 'connectors' || props.showConnectors))
+const tabs = computed(() =>
+  allTabs.filter((tab) => {
+    if (tab.id === 'connectors') return props.showConnectors
+    if (tab.id === 'wechat') return Boolean(props.showWeChatDirect)
+    return true
+  })
+)
 
 const containerRef = ref<HTMLElement | null>(null)
 let resizeObserver: ResizeObserver | null = null
@@ -96,7 +104,7 @@ onUnmounted(() => {
         ]"
         @click="emit('update:modelValue', tab.id)"
       >
-        {{ t(tab.labelKey) }}
+        {{ tab.labelKey ? t(tab.labelKey) : tab.labelText }}
         <span
           v-if="tab.id === 'connectors' && syncError"
           class="absolute right-2 top-1.5 size-1.5 rounded-full bg-error @max-[34rem]:right-1 @max-[34rem]:top-1"

@@ -4,9 +4,11 @@
  * 包含标题、描述、可选头像/图标，以及默认 slot 用于额外内容
  */
 
+import { computed, ref, watch } from 'vue'
 import { IS_ELECTRON } from '@/utils/platform'
 import { useI18n } from 'vue-i18n'
 import { useLayoutStore } from '@/stores/layout'
+import { resolveBridgeAssetUrl } from '@/services/wechat-bridge'
 
 const { t } = useI18n()
 const layout = useLayoutStore()
@@ -17,13 +19,22 @@ const props = withDefaults(
     description?: string
     icon?: string // fallback 图标
     iconClass?: string // 图标背景样式类
-    avatar?: string | null // 头像图片（base64 Data URL），优先级高于 icon
+    avatar?: string | null // 头像图片（base64 Data URL 或桥接代理 URL），优先级高于 icon
     size?: 'default' | 'compact' // 紧凑模式用于需要更小头部高度的页面
     bordered?: boolean
   }>(),
   {
     size: 'default',
     bordered: true,
+  }
+)
+
+const avatarFailed = ref(false)
+const resolvedAvatar = computed(() => resolveBridgeAssetUrl(props.avatar))
+watch(
+  () => props.avatar,
+  () => {
+    avatarFailed.value = false
   }
 )
 </script>
@@ -43,13 +54,14 @@ const props = withDefaults(
     <!-- 标题区域 -->
     <div class="flex items-center justify-between">
       <div class="flex items-center" :class="props.size === 'compact' ? 'gap-2.5' : 'gap-3'">
-        <!-- 头像图片（优先显示） -->
+        <!-- 头像图片（优先显示，404 时优雅回退图标） -->
         <img
-          v-if="avatar"
-          :src="avatar"
+          v-if="resolvedAvatar && !avatarFailed"
+          :src="resolvedAvatar"
           :alt="title"
           class="object-cover"
           :class="props.size === 'compact' ? 'h-6 w-6 rounded-md' : 'h-10 w-10 rounded-xl'"
+          @error="avatarFailed = true"
         />
         <!-- 可选图标（fallback） -->
         <div
@@ -104,27 +116,22 @@ const props = withDefaults(
 </template>
 
 <style scoped>
-/* 标题栏拖拽覆盖区域 - 使用 CSS 变量实现平台自适应高度 */
+/* 标题栏拖拽覆盖区域 - 仅覆盖顶部安全区，不侵入下方操作按钮热区 */
 .titlebar-drag-cover {
   position: absolute;
   left: 0;
   right: 0;
   z-index: 30;
   top: calc(-1 * var(--titlebar-area-height));
-  height: calc(var(--titlebar-area-height) + 1rem);
+  height: var(--titlebar-area-height);
   -webkit-app-region: drag;
 }
 
 .header-actions {
-  -webkit-app-region: drag;
+  -webkit-app-region: no-drag;
 }
 
-.header-actions :deep(button),
-.header-actions :deep(button *),
-.header-actions :deep(a),
-.header-actions :deep(a *),
-.header-actions :deep([role='button']),
-.header-actions :deep([role='button'] *) {
+.header-actions :deep(*) {
   -webkit-app-region: no-drag;
 }
 </style>

@@ -6,9 +6,10 @@ import 'dayjs/locale/zh-tw'
 import 'dayjs/locale/en'
 import 'dayjs/locale/ja'
 import { type LocaleType, setLocale as setI18nLocale, getLocale, getDayjsLocale } from '@/i18n'
+import { DEFAULT_APP_TIMEZONE, normalizeTimezone, setActiveTimezone } from '@openchatlab/core'
 import type { PreprocessConfig } from '@electron/preload/index'
 import type { AIPreprocessConfig } from '@openchatlab/shared-types'
-import { useAIService, usePlatformService } from '@/services'
+import { useAIService, usePlatformService, usePreferencesService } from '@/services'
 import { PLATFORM_CAPABILITIES } from '@/utils/platform-capabilities'
 import { DEFAULT_INSIGHT_CARD_THEME, type InsightCardThemeId } from '@/utils/insight-card-theme'
 
@@ -35,6 +36,31 @@ export const useSettingsStore = defineStore(
     const locale = ref<LocaleType>(getLocale())
 
     const defaultSessionTab = ref<'insights' | 'ai-chat' | 'memory'>('insights')
+
+    const timezone = ref<string>(DEFAULT_APP_TIMEZONE)
+    setActiveTimezone(DEFAULT_APP_TIMEZONE)
+
+    async function setTimezone(nextTimezone: string) {
+      const normalized = normalizeTimezone(nextTimezone)
+      timezone.value = normalized
+      setActiveTimezone(normalized)
+      try {
+        await usePreferencesService().saveUiConfig({ timezone: normalized })
+      } catch {
+        // Ignore persistence errors during early startup or pure web-wasm mode.
+      }
+    }
+
+    async function syncTimezoneFromBackend() {
+      try {
+        const ui = await usePreferencesService().getUiConfig()
+        const resolved = normalizeTimezone(ui?.timezone ?? DEFAULT_APP_TIMEZONE)
+        timezone.value = resolved
+        setActiveTimezone(resolved)
+      } catch {
+        setActiveTimezone(timezone.value)
+      }
+    }
 
     const insightCardTheme = ref<InsightCardThemeId>(DEFAULT_INSIGHT_CARD_THEME)
 
@@ -106,12 +132,16 @@ export const useSettingsStore = defineStore(
       dayjs.locale(getDayjsLocale(locale.value))
 
       window.electron?.ipcRenderer.send('app:setDebugMode', debugMode.value)
+      void syncTimezoneFromBackend()
     }
 
     return {
       locale,
       setLocale,
       initLocale,
+      timezone,
+      setTimezone,
+      syncTimezoneFromBackend,
       defaultSessionTab,
       insightCardTheme,
       debugMode,

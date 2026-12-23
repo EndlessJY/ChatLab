@@ -13,8 +13,10 @@ import SidePanelLayout from '@/components/layout/SidePanelLayout.vue'
 import SemanticIndexSessionModal from '@/components/analysis/SemanticIndexSessionModal.vue'
 import OwnerPromptModal from '@/components/analysis/member/OwnerPromptModal.vue'
 import IncrementalImportModal from '@/components/analysis/IncrementalImportModal.vue'
-const MessageExportModal = defineAsyncComponent(() => import('@/components/MessageExport/MessageExportModal.vue'))
+const BatchExportCenterModal = defineAsyncComponent(() => import('@/components/wechat/BatchExportCenterModal.vue'))
+const RecapStudioModal = defineAsyncComponent(() => import('@/components/wechat/RecapStudioModal.vue'))
 import ActionToolsPanel from '@/components/layout/ActionToolsPanel.vue'
+import { resolveBridgeAssetUrl } from '@/services/wechat-bridge'
 import { LoadingDots, LoadingState } from '@/components/UI'
 import { useSessionStore } from '@/stores/session'
 import { useLayoutStore } from '@/stores/layout'
@@ -40,8 +42,9 @@ const showOwnerPromptModal = ref(false)
 // 增量导入弹窗状态
 const showIncrementalImportModal = ref(false)
 
-// 导出聊天记录弹窗状态
-const showMessageExportModal = ref(false)
+// 导出聊天记录（统一多格式批量导出中心）与年度记忆画册弹窗状态
+const showBatchExportModal = ref(false)
+const showRecapStudioModal = ref(false)
 
 // 成员管理弹窗状态
 const showMemberManagementModal = ref(false)
@@ -109,18 +112,18 @@ const filteredMemberCount = computed(() => {
 // 获取对方头像
 const otherMemberAvatar = computed(() => {
   if (!session.value) return null
-  if (session.value.memberAvatar) return session.value.memberAvatar
+  if (session.value.memberAvatar) return resolveBridgeAssetUrl(session.value.memberAvatar)
   if (memberActivity.value.length === 0) return null
 
   // 1. 优先尝试排除 ownerId
   if (session.value.ownerId) {
     const other = memberActivity.value.find((m) => m.platformId !== session.value?.ownerId)
-    if (other?.avatar) return other.avatar
+    if (other?.avatar) return resolveBridgeAssetUrl(other.avatar)
   }
 
   // 2. 尝试匹配会话名称 (通常私聊名称就是对方昵称)
   const sameName = memberActivity.value.find((m) => m.name === session.value?.name)
-  if (sameName?.avatar) return sameName.avatar
+  if (sameName?.avatar) return resolveBridgeAssetUrl(sameName.avatar)
 
   // 3. 如果只有两个成员，取另一个
   if (memberActivity.value.length === 2) {
@@ -222,7 +225,8 @@ const otherMemberAvatar = computed(() => {
         @open-semantic-index="showSemanticIndexModal = true"
         @open-member-management="showMemberManagementModal = true"
         @open-chat-record="openChatRecordViewer"
-        @open-message-export="showMessageExportModal = true"
+        @open-message-export="showBatchExportModal = true"
+        @open-recap-studio="showRecapStudioModal = true"
       />
     </template>
 
@@ -262,8 +266,22 @@ const otherMemberAvatar = computed(() => {
       "
     />
 
-    <!-- 导出聊天记录弹窗 -->
-    <MessageExportModal v-if="currentSessionId" v-model="showMessageExportModal" />
+    <!-- 分步式批量多格式导出中心（统一唯一导出入口） -->
+    <BatchExportCenterModal
+      v-if="currentSessionId"
+      v-model="showBatchExportModal"
+      :default-session-id="currentSessionId"
+    />
+
+    <!-- 年度记忆画册 · AI 精读与端到端加密分享 -->
+    <RecapStudioModal
+      v-if="currentSessionId && session"
+      v-model="showRecapStudioModal"
+      :session-id="currentSessionId"
+      :session-name="session.name"
+      :start-ts="timeFilter?.startTs"
+      :end-ts="timeFilter?.endTs"
+    />
 
     <!-- 成员管理弹窗 -->
     <UModal v-if="currentSessionId" v-model:open="showMemberManagementModal" :ui="{ content: 'max-w-6xl h-[85vh]' }">

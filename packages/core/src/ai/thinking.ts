@@ -137,9 +137,11 @@ function classifyThinkingType(provider: string, modelId: string): ThinkingType {
   // ── Anthropic uses different API format (out of scope) ──
   if (prov === 'anthropic') return 'none'
 
-  // ── Gemini 2.5+ reasoning models (via Google Generative AI API) ──
+  // ── Gemini 2.5+ / 3.x / 4.x reasoning models (via Google Generative AI API) ──
   if (prov === 'gemini') {
-    if (/gemini-(?:2\.5|3(?:\.\d+)?-(?:flash|pro)|flash-latest|pro-latest)/i.test(id)) return 'gemini'
+    if (/gemini-(?:2\.5|3(?:\.\d+)?-(?:flash|pro)|4(?:-[\w.-]+)?|helium|flash-latest|pro-latest)/i.test(id)) {
+      return 'gemini'
+    }
     return 'none'
   }
 

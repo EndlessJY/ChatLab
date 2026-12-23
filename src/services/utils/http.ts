@@ -37,6 +37,18 @@ export function getBaseUrl(): string {
 }
 
 /**
+ * Build a full URL suitable for `<img>`, `<audio>`, and `<video>` elements targeting
+ * internal read-only media routes (automatically attaches `?token=` when Bearer auth is active).
+ */
+export function buildAuthorizedUrl(path: string): string {
+  const full = resolveFullUrl(path)
+  const token = resolveToken()
+  if (!token) return full
+  const sep = full.includes('?') ? '&' : '?'
+  return `${full}${sep}token=${encodeURIComponent(token)}`
+}
+
+/**
  * Resolve a URL path against the configured base.
  * When baseUrl is absolute (http://...), relative paths like "/_web/..."
  * are rewritten to the Internal Server origin. Otherwise returns as-is.

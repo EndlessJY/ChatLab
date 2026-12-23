@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
-import dayjs from 'dayjs'
+import { formatDate, formatWithDayjs } from '@/utils/dateFormat'
 import { useI18n } from 'vue-i18n'
 import type { ChatTopic } from '@openchatlab/shared-types'
 import {
@@ -57,7 +57,7 @@ const progressPercent = computed(() => {
   return Math.min(100, Math.round((run.value.completedBlocks / run.value.totalBlocks) * 100))
 })
 const activeProgressDetail = computed(() => resolveChatTopicProgressDetail(run.value))
-const todayDayKey = dayjs().format('YYYY-MM-DD')
+const todayDayKey = formatDate(Math.floor(Date.now() / 1000))
 
 const rangeOptions = computed(() => [
   {
@@ -238,7 +238,7 @@ async function deleteCurrentDay() {
 }
 
 function formatTime(timestamp: number): string {
-  return dayjs.unix(timestamp).format('HH:mm')
+  return formatWithDayjs(timestamp, 'HH:mm')
 }
 
 function formatRange(startTs: number, endTs: number): string {

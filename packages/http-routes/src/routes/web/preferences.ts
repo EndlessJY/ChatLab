@@ -9,12 +9,21 @@ import type { RuntimeRouteContext } from '../../context/runtime'
 import type { ServiceRouteContext } from '../../context/services'
 import { PreferencesManager, type Preferences } from '@openchatlab/node-runtime'
 import { loadConfig, writeConfigField, type UiConfig } from '@openchatlab/config'
+import { setActiveTimezone } from '@openchatlab/core'
 
 type PreferencesRouteContext = Pick<RuntimeRouteContext, 'pathProvider'> &
   Pick<ServiceRouteContext, 'preferencesManager'>
 
 export function registerPreferencesRoutes(server: FastifyInstance, ctx: PreferencesRouteContext): void {
   const prefManager = ctx.preferencesManager ?? new PreferencesManager(ctx.pathProvider.getSystemDir())
+  try {
+    const initialConfig = loadConfig()
+    if (initialConfig.ui?.timezone) {
+      setActiveTimezone(initialConfig.ui.timezone)
+    }
+  } catch {
+    // Fallback to default timezone if config cannot be read during isolated route tests.
+  }
 
   server.get('/_web/preferences', async () => {
     return prefManager.load()
@@ -42,6 +51,9 @@ export function registerPreferencesRoutes(server: FastifyInstance, ctx: Preferen
       for (const [key, value] of Object.entries(request.body)) {
         if (value !== undefined) {
           writeConfigField('ui', key, value as string | number)
+          if (key === 'timezone' && typeof value === 'string') {
+            setActiveTimezone(value)
+          }
         }
       }
       return { success: true }

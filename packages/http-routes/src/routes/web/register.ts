@@ -22,6 +22,7 @@ import { registerSessionIndexRoutes } from './session-index'
 import { registerSessionRoutes } from './sessions'
 import { registerSqlRoutes } from './sql'
 import { registerTelemetryRoutes } from './telemetry'
+import { registerWeChatBridgeRoutes } from './wechat-bridge'
 
 export type WebRoutesContext = RuntimeRouteContext &
   ServiceRouteContext &
@@ -58,4 +59,5 @@ export function registerWebRoutes(server: FastifyInstance, ctx: WebRoutesContext
   registerCacheRoutes(server, resolvedCtx)
   registerTelemetryRoutes(server, resolvedCtx)
   registerLogRoutes(server)
+  registerWeChatBridgeRoutes(server, resolvedCtx)
 }

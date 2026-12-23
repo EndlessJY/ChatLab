@@ -271,6 +271,26 @@ export type {
 // 消息类型语义映射
 export { messageTypeToString } from './message-type'
 
+// 统一时区工具
+export {
+  DEFAULT_APP_TIMEZONE,
+  PRESET_TIMEZONES,
+  normalizeTimezone,
+  getActiveTimezone,
+  setActiveTimezone,
+  getZonedDateParts,
+  getTimezoneOffsetMinutes,
+  getSqlTimeModifier,
+  formatZonedDate,
+  formatZonedMonth,
+  formatZonedDateTime,
+  formatZonedFullDateTime,
+  zonedDayNumber,
+  zonedNextDayMidnightTs,
+  zonedDateToUnixSeconds,
+} from './timezone'
+export type { TimezonePreset, ZonedDateParts } from './timezone'
+
 // 版本比较
 export { isNewerStableVersion, isStableVersion } from './version'
 export type { ParsedStableVersion } from './version'

@@ -23,6 +23,7 @@ error-log-*.txt
 
 # Project
 dist/
+dist-plus/
 dist-cli-web/
 dist-web-wasm/
 docs/.vitepress/cache/

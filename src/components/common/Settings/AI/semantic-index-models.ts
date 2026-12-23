@@ -33,6 +33,12 @@ export interface ApiTemplate {
 
 export const API_TEMPLATES: ApiTemplate[] = [
   { id: 'openai-compatible', label: 'OpenAI Compatible', baseUrl: '', model: '' },
+  {
+    id: 'gemini',
+    label: 'Google Gemini',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+    model: 'gemini-embedding-2',
+  },
   { id: 'openai', label: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: 'text-embedding-3-small' },
   { id: 'ollama', label: 'Ollama', baseUrl: 'http://localhost:11434/v1', model: 'nomic-embed-text' },
   {

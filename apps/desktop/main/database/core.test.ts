@@ -16,9 +16,6 @@ test('desktop database inspection keeps DELETE journal databases read-only', asy
   const originalConsoleError = console.error
   const consoleErrors: unknown[][] = []
   process.env.CHATLAB_DATA_DIR = root
-  console.error = (...args: unknown[]) => {
-    consoleErrors.push(args)
-  }
 
   const sessionId = 'legacy-delete-journal'
   const dbPath = path.join(root, 'databases', `${sessionId}.db`)
@@ -39,6 +36,12 @@ test('desktop database inspection keeps DELETE journal databases read-only', asy
         },
       },
     })
+    console.error = (...args: unknown[]) => {
+      if (typeof args[0] === 'string' && args[0].includes('ExperimentalWarning: Module mocking')) {
+        return
+      }
+      consoleErrors.push(args)
+    }
     const { checkMigrationNeeded, openDatabase } = await import('./core.js')
     const db = openDatabase(sessionId, true)
     try {

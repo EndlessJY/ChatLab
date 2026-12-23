@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AIModelConfigTab from './AI/AIModelConfigTab.vue'
 import AIDefaultModelTab from './AI/AIDefaultModelTab.vue'
+import WeChatAiSettingsSection from '@/components/wechat/WeChatAiSettingsSection.vue'
 import AIPromptConfigTab from './AI/AIPromptConfigTab.vue'
 import AIPreprocessTab from './AI/AIPreprocessTab.vue'
 import AIExportSettingsTab from './AI/AIExportSettingsTab.vue'
@@ -22,6 +23,7 @@ const emit = defineEmits<{
 const navItems = computed(() => [
   { id: 'model', label: t('settings.tabs.aiConfig') },
   { id: 'defaultModel', label: t('settings.tabs.aiDefaultModel') },
+  { id: 'recapAi', label: '精读与语音' },
   { id: 'semanticIndex', label: t('settings.tabs.semanticIndex') },
   { id: 'skill', label: t('settings.tabs.chatPreferences') },
   { id: 'chat', label: t('settings.aiPrompt.chatSettings.title') },
@@ -74,6 +76,11 @@ void aiModelConfigRef.value
         <!-- 默认模型 -->
         <div :ref="(el) => setSectionRef('defaultModel', el as HTMLElement)">
           <AIDefaultModelTab @config-changed="handleAIConfigChanged" />
+        </div>
+
+        <!-- 年度精读与语音转写 -->
+        <div :ref="(el) => setSectionRef('recapAi', el as HTMLElement)">
+          <WeChatAiSettingsSection @config-changed="handleAIConfigChanged" />
         </div>
 
         <!-- 语义索引 -->

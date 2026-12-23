@@ -420,16 +420,19 @@ onUnmounted(() => {
     <template v-else>
       <!-- 自定义标题栏 - 拖拽区域 + 窗口控制按钮 -->
       <TitleBar v-if="IS_ELECTRON" />
-      <div class="relative flex h-screen w-full overflow-hidden bg-page-bg dark:bg-page-dark">
+      <div class="relative flex h-screen w-full overflow-clip bg-page-bg dark:bg-page-dark">
         <!-- 运行时就绪后先在启动屏下挂载真实界面，利用动画时间完成布局和页面预热。 -->
         <div
           v-if="startupPresentation.mountShell"
-          class="flex min-w-0 flex-1 overflow-hidden"
+          class="flex min-w-0 flex-1 overflow-clip"
           :inert="!isStartupCoverHidden"
           :aria-hidden="!isStartupCoverHidden ? 'true' : undefined"
         >
           <Sidebar :backend-features="true" />
-          <main class="relative flex-1 overflow-hidden" :class="{ 'startup-page-entering': isStartupPageEntering }">
+          <main
+            class="relative min-w-0 flex-1 overflow-clip"
+            :class="{ 'startup-page-entering': isStartupPageEntering }"
+          >
             <div
               v-if="presentationWarning"
               class="absolute inset-x-3 top-3 z-30 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 shadow-sm dark:border-amber-800 dark:bg-amber-950/80 dark:text-amber-200"

@@ -15,6 +15,7 @@ import { useDataService } from '@/services'
 import { useToast } from '@/composables/useToast'
 import { useLayoutStore } from '@/stores/layout'
 import { LoadingState, ThemeCard } from '@/components/UI'
+import LazyAvatar from '@/components/common/avatar/LazyAvatar.vue'
 import { SectionTabs } from '@/components/navigation'
 import { usePeoplePageHeader } from '../people-page-header'
 import ContactDetailPanel from './components/ContactDetailPanel.vue'
@@ -1036,22 +1037,14 @@ function getGroupSectionScrollTop(): number | null {
                         ></div>
 
                         <div class="group flex min-w-0 w-full items-center gap-3">
-                          <div class="relative shrink-0 overflow-hidden rounded-lg">
-                            <img
-                              v-if="contactRowAt(virtualRow.index).contact.avatar"
-                              :src="contactRowAt(virtualRow.index).contact.avatar ?? ''"
-                              :alt="contactRowAt(virtualRow.index).contact.displayName"
-                              loading="lazy"
-                              decoding="async"
-                              class="h-10 w-10 object-cover transition-transform duration-300 group-hover:scale-105"
-                            />
-                            <div
-                              v-else
-                              class="flex h-10 w-10 items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 text-sm font-bold text-gray-500 transition-transform duration-300 group-hover:scale-105 dark:from-gray-800 dark:to-gray-800/60 dark:text-gray-400"
-                            >
-                              {{ avatarText(contactRowAt(virtualRow.index).contact) }}
-                            </div>
-                          </div>
+                          <LazyAvatar
+                            :src="contactRowAt(virtualRow.index).contact.avatar"
+                            :alt="contactRowAt(virtualRow.index).contact.displayName"
+                            :text="avatarText(contactRowAt(virtualRow.index).contact)"
+                            root-class="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg"
+                            image-class="h-10 w-10 rounded-lg object-cover transition-transform duration-300 group-hover:scale-105"
+                            fallback-class="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-gray-50 to-gray-100 text-sm font-bold text-gray-500 transition-transform duration-300 group-hover:scale-105 dark:from-gray-800 dark:to-gray-800/60 dark:text-gray-400"
+                          />
 
                           <div class="min-w-0 flex-1">
                             <div class="flex min-w-0 items-center gap-1">

@@ -17,7 +17,7 @@ const { showSettings } = storeToRefs(layoutStore)
       :title="t('layout.footer.settings')"
       :active="showSettings"
       :tooltip="false"
-      @click="layoutStore.openSettings()"
+      @click="layoutStore.openSettings('settings')"
     />
   </div>
 </template>

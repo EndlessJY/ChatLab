@@ -486,7 +486,7 @@ function getAvatarColorClass(session: AnalysisSession, isActive: boolean) {
           <img :src="logoSvg" alt="ChatLab" class="h-6 w-6 select-none pointer-events-none" />
           <div class="ml-2 flex items-baseline gap-2">
             <div class="text-xl font-black tracking-tight text-pink-500">
-              {{ t('layout.brand') }}
+              {{ t('layout.brand') }}<span class="ml-0.5 text-emerald-500">+</span>
             </div>
             <span class="text-xs text-gray-400">v{{ version }}</span>
           </div>

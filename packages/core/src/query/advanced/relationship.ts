@@ -5,6 +5,7 @@
 
 import type { TimeFilter } from '@openchatlab/shared-types'
 import type { DatabaseAdapter } from '../../interfaces'
+import { formatZonedMonth, getSqlTimeModifier } from '../../timezone'
 
 export interface RelationshipMonthStats {
   month: string
@@ -228,7 +229,7 @@ function queryMessageLevelStats(
            FROM message_context mc JOIN message m ON m.id = mc.message_id
            WHERE mc.segment_id IN (${placeholders}) AND m.type = 0
          )
-         SELECT strftime('%Y-%m', datetime(ts, 'unixepoch', 'localtime')) AS month,
+         SELECT strftime('%Y-%m', datetime(ts, 'unixepoch', '${getSqlTimeModifier()}')) AS month,
                 sender_id AS responder_id, SUM(ts - prev_ts) AS total_time, COUNT(*) AS response_count
          FROM msg_lag WHERE prev_sender_id IS NOT NULL AND sender_id != prev_sender_id
          GROUP BY month, responder_id`
@@ -260,7 +261,7 @@ function queryMessageLevelStats(
            FROM message_context mc JOIN message m ON m.id = mc.message_id
            WHERE mc.segment_id IN (${placeholders}) AND m.type = 0
          )
-         SELECT strftime('%Y-%m', datetime(ts, 'unixepoch', 'localtime')) AS month,
+         SELECT strftime('%Y-%m', datetime(ts, 'unixepoch', '${getSqlTimeModifier()}')) AS month,
                 sender_id, COUNT(*) AS double_text_count
          FROM msg_lag WHERE prev_sender_id IS NOT NULL AND sender_id = prev_sender_id AND (ts - prev_ts) >= ?
          GROUP BY month, sender_id`
@@ -322,6 +323,5 @@ function queryMessageLevelStats(
 }
 
 function toLocalMonth(ts: number): string {
-  const d = new Date(ts * 1000)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+  return formatZonedMonth(ts)
 }

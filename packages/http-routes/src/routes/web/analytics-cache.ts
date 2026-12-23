@@ -11,7 +11,7 @@
 
 import * as path from 'path'
 import { getDbFileVersion, getOrComputeAnalysisCache } from '@openchatlab/node-runtime'
-import type { PathProvider } from '@openchatlab/core'
+import { getActiveTimezone, type PathProvider } from '@openchatlab/core'
 import type { SessionRuntimeAdapter } from '@openchatlab/node-runtime'
 
 export interface AnalyticsCacheContext {
@@ -66,7 +66,8 @@ export function withAnalyticsCache<T>(
   const queryCacheDir = path.join(ctx.pathProvider.getCacheDir(), 'query')
   const dateStr = options?.dailyInvalidate ? `|date:${new Date().toISOString().split('T')[0]}` : ''
   const extraStr = options?.extraVersion ? `|${options.extraVersion}` : ''
-  const version = `${ctx.getVersion()}|${getDbFileVersion(ctx.sessionAdapter.getDbPath(sessionId))}${dateStr}${extraStr}`
+  const tzStr = `|tz:${getActiveTimezone()}`
+  const version = `${ctx.getVersion()}|${getDbFileVersion(ctx.sessionAdapter.getDbPath(sessionId))}${tzStr}${dateStr}${extraStr}`
   const key = buildAnalyticsCacheKey(namespace, params)
   return getOrComputeAnalysisCache(sessionId, key, queryCacheDir, version, compute)
 }

@@ -10,9 +10,11 @@ const props = withDefaults(
   defineProps<{
     remoteConfigEnabled: boolean
     showChangelog?: boolean
+    inline?: boolean
   }>(),
   {
     showChangelog: true,
+    inline: false,
   }
 )
 
@@ -215,7 +217,7 @@ watch(locale, () => {
 </script>
 
 <template>
-  <div class="absolute bottom-4 left-0 right-0">
+  <div :class="props.inline ? 'mt-auto pt-6 pb-4' : 'absolute bottom-4 left-0 right-0'">
     <div class="flex items-center justify-center">
       <template v-for="(link, index) in visibleFooterLinks" :key="link.id">
         <!-- 分隔点 -->

@@ -1,8 +1,15 @@
 import dayjs from 'dayjs'
+import {
+  formatZonedDate,
+  formatZonedDateTime,
+  formatZonedFullDateTime,
+  getActiveTimezone,
+  getZonedDateParts,
+} from '@openchatlab/core'
 
 /**
  * 日期格式化工具函数
- * 统一处理时间戳的格式化展示
+ * 统一按当前配置时区（默认 Asia/Shanghai）处理时间戳格式化展示
  */
 
 /**
@@ -10,11 +17,7 @@ import dayjs from 'dayjs'
  * @param ts Unix 时间戳（秒）
  */
 export function formatDate(ts: number): string {
-  const date = new Date(ts * 1000)
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
+  return formatZonedDate(ts)
 }
 
 /**
@@ -22,13 +25,7 @@ export function formatDate(ts: number): string {
  * @param ts Unix 时间戳（秒）
  */
 export function formatDateTime(ts: number): string {
-  const date = new Date(ts * 1000)
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  const hour = String(date.getHours()).padStart(2, '0')
-  const minute = String(date.getMinutes()).padStart(2, '0')
-  return `${year}-${month}-${day} ${hour}:${minute}`
+  return formatZonedDateTime(ts)
 }
 
 /**
@@ -36,7 +33,7 @@ export function formatDateTime(ts: number): string {
  * @param ts Unix 时间戳（秒）
  */
 export function formatFullDateTime(ts: number): string {
-  return dayjs.unix(ts).format('YYYY-MM-DD HH:mm:ss')
+  return formatZonedFullDateTime(ts)
 }
 
 /**
@@ -69,12 +66,18 @@ export function formatDaysSince(days: number): string {
 }
 
 /**
- * 使用 dayjs 格式化日期
+ * 使用配置时区格式化日期（兼容原有 dayjs 格式串）
  * @param ts Unix 时间戳（秒）
  * @param format 格式字符串
  */
 export function formatWithDayjs(ts: number, format: string): string {
-  return dayjs.unix(ts).format(format)
+  const tz = getActiveTimezone()
+  if (tz === 'system') {
+    return dayjs.unix(ts).format(format)
+  }
+  const p = getZonedDateParts(ts, tz)
+  const localProxy = new Date(p.year, p.month - 1, p.day, p.hour, p.minute, p.second)
+  return dayjs(localProxy).format(format)
 }
 
 /**
@@ -90,8 +93,8 @@ export function formatDateRange(
   format: string = 'YYYY/MM/DD',
   separator: string = ' - '
 ): string {
-  const start = dayjs.unix(startTs).format(format)
-  const end = dayjs.unix(endTs).format(format)
+  const start = formatWithDayjs(startTs, format)
+  const end = formatWithDayjs(endTs, format)
   if (start === end) {
     return start
   }
@@ -104,9 +107,11 @@ export function formatDateRange(
  * @param locale 语言环境（如 zh-CN / en-US / ja-JP）
  */
 export function formatLocalizedDate(ts: number, locale: string): string {
+  const tz = getActiveTimezone()
   return new Intl.DateTimeFormat(locale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    ...(tz !== 'system' ? { timeZone: tz } : {}),
   }).format(new Date(ts * 1000))
 }

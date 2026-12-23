@@ -8,9 +8,10 @@
  * (apps/desktop/main/api/). Different port, different token, different lifecycle.
  */
 
+import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { randomBytes } from 'node:crypto'
-import { app, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import type { FastifyInstance } from 'fastify'
 import type { PathProvider } from '@openchatlab/core'
 import {
@@ -28,6 +29,7 @@ import {
   createGlobalInsightService,
   PreferencesManager,
   AIMemoryService,
+  WeChatBridgeService,
 } from '@openchatlab/node-runtime'
 import type { SemanticIndexRuntime } from '@openchatlab/node-runtime'
 import { getLoadablePath as getSqliteVecLoadablePath } from 'sqlite-vec'
@@ -66,6 +68,31 @@ let dbManager: DatabaseManager | null = null
 let mergeCache: MergeSessionCache | null = null
 let semanticIndexService: SemanticIndexRuntime | null = null
 let aiMemoryService: AIMemoryService | null = null
+let wechatBridgeService: WeChatBridgeService | null = null
+
+async function renderHtmlToPdfViaElectron(htmlContent: string, outputPdfPath: string): Promise<void> {
+  const win = new BrowserWindow({
+    show: false,
+    width: 900,
+    height: 1200,
+    webPreferences: {
+      javascript: false,
+      contextIsolation: true,
+      sandbox: true,
+    },
+  })
+  try {
+    await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(htmlContent)}`)
+    const pdfBuffer = await win.webContents.printToPDF({
+      printBackground: true,
+      margins: { top: 0.4, bottom: 0.4, left: 0.4, right: 0.4 },
+      pageSize: 'A4',
+    })
+    fs.writeFileSync(outputPdfPath, pdfBuffer, { mode: 0o600 })
+  } finally {
+    if (!win.isDestroyed()) win.destroy()
+  }
+}
 
 const JSON_BODY_LIMIT = 50 * 1024 * 1024 // 50 MB
 
@@ -89,6 +116,7 @@ export async function startInternalServer(
   let newDbManager: DatabaseManager | null = null
   let newSemanticIndexService: SemanticIndexRuntime | null = null
   let newAIMemoryService: AIMemoryService | null = null
+  let newWeChatBridgeService: WeChatBridgeService | null = null
 
   try {
     const token = `int_${randomBytes(32).toString('hex')}`
@@ -146,6 +174,13 @@ export async function startInternalServer(
 
     const routeDbManager = newDbManager
 
+    newWeChatBridgeService = new WeChatBridgeService({
+      systemDir: pathProvider.getSystemDir(),
+      dbManager: newDbManager,
+      nativeBinding,
+      renderPdf: renderHtmlToPdfViaElectron,
+    })
+
     const ctx: HttpRouteContext = {
       dbManager: newDbManager,
       sessionAdapter,
@@ -180,6 +215,7 @@ export async function startInternalServer(
       contactsService,
       globalInsightService,
       preferencesManager,
+      wechatBridgeService: newWeChatBridgeService,
       openDirectory: (dirPath) => shell.openPath(dirPath).then(() => {}),
       showInFolder: (filePath) => {
         shell.showItemInFolder(filePath)
@@ -232,6 +268,7 @@ export async function startInternalServer(
     mergeCache = newMergeCache
     semanticIndexService = newSemanticIndexService
     aiMemoryService = newAIMemoryService
+    wechatBridgeService = newWeChatBridgeService
     endpoint = { baseUrl: `http://127.0.0.1:${port}`, token }
     console.log(`[InternalAPI] Server started on port ${port}`)
 
@@ -257,11 +294,17 @@ export async function startInternalServer(
     } catch {
       /* best-effort */
     }
+    try {
+      await newWeChatBridgeService?.close()
+    } catch {
+      /* best-effort */
+    }
     server = null
     dbManager = null
     mergeCache = null
     semanticIndexService = null
     aiMemoryService = null
+    wechatBridgeService = null
     endpoint = null
     throw err
   }
@@ -308,12 +351,18 @@ export async function stopInternalServer(): Promise<void> {
     } catch {
       /* best-effort */
     }
+    try {
+      await wechatBridgeService?.close()
+    } catch {
+      /* best-effort */
+    }
     server = null
     endpoint = null
     dbManager = null
     mergeCache = null
     semanticIndexService = null
     aiMemoryService = null
+    wechatBridgeService = null
     console.log('[InternalAPI] Server stopped')
   }
 }

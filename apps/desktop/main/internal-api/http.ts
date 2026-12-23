@@ -43,6 +43,29 @@ export function configureInternalHttpServer(server: FastifyInstance, options: In
     done()
   })
 
+  // Allow query `?token=` solely for read-only media/avatar/emoji binary tags (<img>/<audio>/<video> Range requests).
+  server.addHook('onRequest', (request, _reply, done) => {
+    if (request.method === 'GET' && !request.headers.authorization) {
+      const rawUrl = request.url || ''
+      if (
+        rawUrl.startsWith('/_web/wechat-bridge/media') ||
+        rawUrl.startsWith('/_web/wechat-bridge/avatar/') ||
+        rawUrl.startsWith('/_web/wechat-bridge/emoji/')
+      ) {
+        try {
+          const parsed = new URL(rawUrl, 'http://127.0.0.1')
+          const qToken = parsed.searchParams.get('token')
+          if (qToken) {
+            request.headers.authorization = `Bearer ${qToken}`
+          }
+        } catch {
+          /* ignore malformed url */
+        }
+      }
+    }
+    done()
+  })
+
   server.addHook(
     'onRequest',
     createBearerAuthHook({

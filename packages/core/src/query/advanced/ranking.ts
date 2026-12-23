@@ -8,6 +8,7 @@
 
 import type { TimeFilter } from '@openchatlab/shared-types'
 import type { DatabaseAdapter } from '../../interfaces'
+import { getSqlTimeModifier, getZonedDateParts, zonedDayNumber } from '../../timezone'
 
 // ==================== 类型定义 ====================
 
@@ -227,7 +228,7 @@ export function getDragonKingAnalysis(db: DatabaseAdapter, filter?: TimeFilter):
     .prepare(
       `WITH daily_counts AS (
         SELECT
-          strftime('%Y-%m-%d', msg.ts, 'unixepoch', 'localtime') as date,
+          strftime('%Y-%m-%d', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') as date,
           msg.sender_id,
           m.platform_id,
           COALESCE(m.group_nickname, m.account_name, m.platform_id) as name,
@@ -252,7 +253,7 @@ export function getDragonKingAnalysis(db: DatabaseAdapter, filter?: TimeFilter):
 
   const totalRow = db
     .prepare(
-      `SELECT COUNT(DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', 'localtime')) as total
+      `SELECT COUNT(DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', '${getSqlTimeModifier()}')) as total
        FROM message msg
        JOIN member m ON msg.sender_id = m.id
        WHERE 1=1 ${SYSTEM_FILTER} ${conditions}`
@@ -410,7 +411,7 @@ export function getCheckInAnalysis(db: DatabaseAdapter, filter?: TimeFilter): Ch
       `SELECT
         msg.sender_id as senderId,
         COALESCE(m.group_nickname, m.account_name, m.platform_id) as name,
-        DATE(msg.ts, 'unixepoch', 'localtime') as day
+        DATE(msg.ts, 'unixepoch', '${getSqlTimeModifier()}') as day
       FROM message msg
       JOIN member m ON msg.sender_id = m.id
       WHERE 1=1 ${SYSTEM_FILTER} ${conditions}
@@ -603,11 +604,6 @@ function computeNightOwl(
     return '守夜冠军'
   }
 
-  function localDayNumber(date: Date): number {
-    // Encode the local calendar fields as consecutive integers, even across DST changes.
-    return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000
-  }
-
   function formatMinutes(minutes: number): string {
     const h = Math.floor(minutes / 60)
     const m = Math.round(minutes % 60)
@@ -627,10 +623,10 @@ function computeNightOwl(
       memberInfo.set(msg.senderId, { platformId: msg.platformId, name: msg.name })
     }
 
-    const date = new Date(msg.ts * 1000)
-    const hour = date.getHours()
-    const minute = date.getMinutes()
-    const adjustedDate = localDayNumber(date) - (hour < 5 ? 1 : 0)
+    const parts = getZonedDateParts(msg.ts)
+    const hour = parts.hour
+    const minute = parts.minute
+    const adjustedDate = zonedDayNumber(msg.ts) - (hour < 5 ? 1 : 0)
 
     if (!nightStats.has(msg.senderId)) {
       nightStats.set(msg.senderId, { total: 0, h23: 0, h0: 0, h1: 0, h2: 0, h3to4: 0, totalMessages: 0 })
@@ -743,7 +739,7 @@ function computeNightOwl(
   firstSpeakerRank.sort((a, b) => b.count - a.count)
 
   const consecutiveRecords: ConsecutiveNightRecord[] = []
-  const today = localDayNumber(new Date())
+  const today = zonedDayNumber(Math.floor(Date.now() / 1000))
   for (const [memberId, nightDaysSet] of memberNightDays.entries()) {
     if (nightDaysSet.size === 0) continue
     const info = memberInfo.get(memberId)!

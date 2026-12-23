@@ -1,0 +1,3164 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="nebula" data-arch="celestial" data-motion="cinematic" data-mood="cover">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>我们的时光记忆画册</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  --font-hand: "Kaiti SC", "STKaiti", "BiauKai", "LXGW WenKai", "Xingkai SC", "FangSong", "Songti SC", serif;
+  --ease-stage: cubic-bezier(.22, 1, .36, 1);
+  --ease-item: cubic-bezier(.16, 1, .3, 1);
+  --dur-slide: .68s;
+  --dur-item: .76s;
+}
+
+/* 4 套动效编排气质 */
+html[data-motion="cinematic"] { --ease-stage: cubic-bezier(.22, 1, .36, 1); --ease-item: cubic-bezier(.16, 1, .3, 1); --dur-slide: .74s; --dur-item: .82s; }
+html[data-motion="bloom"]     { --ease-stage: cubic-bezier(.34, 1.4, .64, 1); --ease-item: cubic-bezier(.34, 1.45, .64, 1); --dur-slide: .62s; --dur-item: .72s; }
+html[data-motion="silk"]      { --ease-stage: cubic-bezier(.25, .8, .25, 1); --ease-item: cubic-bezier(.25, .85, .25, 1); --dur-slide: .82s; --dur-item: .88s; }
+html[data-motion="editorial"] { --ease-stage: cubic-bezier(.19, 1, .22, 1); --ease-item: cubic-bezier(.19, 1, .22, 1); --dur-slide: .52s; --dur-item: .58s; }
+
+/* ==================== 深色基础 Token ==================== */
+html[data-theme="nebula"] {
+  --bg-a: #090b1a; --bg-b: #16132c; --bg-c: #20142d;
+  --aurora-1: rgba(244, 114, 182, 0.36);
+  --aurora-2: rgba(129, 140, 248, 0.30);
+  --aurora-3: rgba(56, 189, 248, 0.24);
+  --text: #f8fafc;
+  --muted: rgba(226, 232, 240, 0.76);
+  --soft: rgba(226, 232, 240, 0.48);
+  --accent: #fb7185; --accent2: #a78bfa; --accent3: #38bdf8; --accent4: #fbbf24;
+  --self-col: #fb7185; --other-col: #38bdf8;
+  --card: rgba(255, 255, 255, 0.075);
+  --card-strong: rgba(255, 255, 255, 0.125);
+  --card-border: rgba(255, 255, 255, 0.16);
+  --card-highlight: rgba(255, 255, 255, 0.26);
+  --pill-bg: rgba(255, 255, 255, 0.10);
+  --btn-bg: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 60%, var(--accent3) 100%);
+  --btn-text: #ffffff;
+  --shadow-glow: rgba(251, 113, 133, 0.32);
+  --wm-color: rgba(255, 255, 255, 0.045);
+}
+
+/* ==================== 浅色文艺纸面基础 Token ==================== */
+html[data-theme="film"] {
+  --bg-a: #fbf5eb; --bg-b: #f4ead9; --bg-c: #ede0cc;
+  --aurora-1: rgba(235, 138, 120, 0.24);
+  --aurora-2: rgba(242, 185, 108, 0.24);
+  --aurora-3: rgba(122, 174, 162, 0.20);
+  --text: #2a211a; --muted: rgba(74, 58, 45, 0.78); --soft: rgba(94, 77, 62, 0.56);
+  --accent: #c84e3d; --accent2: #2c7c73; --accent3: #d9822b; --accent4: #7c5cbf;
+  --self-col: #c84e3d; --other-col: #2c7c73;
+  --card: rgba(255, 253, 248, 0.80);
+  --card-strong: rgba(255, 253, 249, 0.94);
+  --card-border: rgba(134, 108, 82, 0.22);
+  --card-highlight: rgba(255, 255, 255, 0.85);
+  --pill-bg: rgba(255, 252, 244, 0.90);
+  --btn-bg: linear-gradient(135deg, var(--accent) 0%, var(--accent3) 100%);
+  --btn-text: #fffdf8;
+  --shadow-glow: rgba(200, 78, 61, 0.22);
+  --wm-color: rgba(120, 88, 56, 0.055);
+}
+
+/* ==================== 6 套高定视觉流派覆盖 ==================== */
+html[data-arch="sunset_film"] {
+  --bg-a: #1a0d18; --bg-b: #321625; --bg-c: #2b1815;
+  --aurora-1: rgba(251, 113, 133, 0.42); --aurora-2: rgba(251, 146, 60, 0.36); --aurora-3: rgba(192, 132, 252, 0.26);
+  --accent: #fb7185; --accent2: #fb923c; --accent3: #fbbf24; --self-col: #fb7185; --other-col: #fbbf24;
+}
+html[data-arch="ocean_mist"] {
+  --bg-a: #06131f; --bg-b: #0c2336; --bg-c: #131c36;
+  --aurora-1: rgba(56, 189, 248, 0.40); --aurora-2: rgba(45, 212, 191, 0.34); --aurora-3: rgba(129, 140, 248, 0.28);
+  --accent: #38bdf8; --accent2: #2dd4bf; --accent3: #a78bfa; --self-col: #38bdf8; --other-col: #2dd4bf;
+}
+html[data-arch="editorial"] {
+  --bg-a: #f9f6f0; --bg-b: #f2ece2; --bg-c: #ece3d7;
+  --aurora-1: rgba(196, 134, 112, 0.16); --aurora-2: rgba(164, 148, 128, 0.16); --aurora-3: rgba(112, 146, 152, 0.14);
+  --accent: #9f3a38; --accent2: #2c5f63; --accent3: #b07d3b; --self-col: #9f3a38; --other-col: #2c5f63;
+}
+html[data-arch="botanical"] {
+  --bg-a: #f7f8f2; --bg-b: #edf2e8; --bg-c: #f6ece8;
+  --aurora-1: rgba(235, 148, 168, 0.24); --aurora-2: rgba(122, 184, 148, 0.24); --aurora-3: rgba(242, 198, 128, 0.20);
+  --accent: #c4566e; --accent2: #368061; --accent3: #d18638; --self-col: #c4566e; --other-col: #368061;
+}
+html[data-arch="polaroid_warm"] {
+  --bg-a: #fdf6ea; --bg-b: #f5e6d0; --bg-c: #efdcc8;
+  --aurora-1: rgba(232, 142, 92, 0.24); --aurora-2: rgba(218, 118, 128, 0.22); --aurora-3: rgba(132, 174, 162, 0.18);
+  --accent: #c65a34; --accent2: #2f7d76; --accent3: #d9932c; --self-col: #c65a34; --other-col: #2f7d76;
+}
+
+/* 一幕一色情绪偏移（在未锁死定制色或辅助流光层平滑切换） */
+html[data-theme="nebula"][data-mood="time"]      { --aurora-1:rgba(251,146,60,.36); --aurora-2:rgba(244,114,182,.32); }
+html[data-theme="nebula"][data-mood="star"]      { --aurora-1:rgba(56,189,248,.38); --aurora-2:rgba(45,212,191,.32); }
+html[data-theme="nebula"][data-mood="seasons"]   { --aurora-1:rgba(52,211,153,.32); --aurora-2:rgba(251,146,60,.32); }
+html[data-theme="nebula"][data-mood="week"]      { --aurora-1:rgba(96,165,250,.38); --aurora-2:rgba(192,132,252,.32); }
+html[data-theme="nebula"][data-mood="media"]     { --aurora-1:rgba(232,121,249,.36); --aurora-2:rgba(56,189,248,.30); }
+html[data-theme="nebula"][data-mood="types"]     { --aurora-1:rgba(34,211,238,.36); --aurora-2:rgba(244,114,182,.30); }
+html[data-theme="nebula"][data-mood="peak"]      { --aurora-1:rgba(244,63,94,.42); --aurora-2:rgba(251,146,60,.34); }
+html[data-theme="nebula"][data-mood="clock"]     { --aurora-1:rgba(99,102,241,.42); --aurora-2:rgba(251,191,36,.28); }
+html[data-theme="nebula"][data-mood="greet"]     { --aurora-1:rgba(251,191,36,.36); --aurora-2:rgba(167,139,250,.32); }
+html[data-theme="nebula"][data-mood="bond"]      { --aurora-1:rgba(251,113,133,.38); --aurora-2:rgba(45,212,191,.30); }
+html[data-theme="nebula"][data-mood="reply"]     { --aurora-1:rgba(45,212,191,.38); --aurora-2:rgba(96,165,250,.32); }
+html[data-theme="nebula"][data-mood="words"]     { --aurora-1:rgba(34,211,238,.36); --aurora-2:rgba(168,85,247,.34); }
+html[data-theme="nebula"][data-mood="persona"]   { --aurora-1:rgba(52,211,153,.36); --aurora-2:rgba(56,189,248,.30); }
+html[data-theme="nebula"][data-mood="ai_letter"] { --aurora-1:rgba(244,114,182,.42); --aurora-2:rgba(251,191,36,.32); }
+html[data-theme="nebula"][data-mood="ai_quotes"] { --aurora-1:rgba(251,113,133,.40); --aurora-2:rgba(251,146,60,.30); }
+html[data-theme="nebula"][data-mood="ai_problem"]{ --aurora-1:rgba(96,165,250,.36); --aurora-2:rgba(251,191,36,.30); }
+
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  font-family: var(--font-sans); color: var(--text); background: var(--bg-a);
+  -webkit-font-smoothing: antialiased; user-select: none; touch-action: none;
+}
+
+.viewport {
+  position: relative; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 20% 20%, var(--bg-b), var(--bg-a) 72%);
+  transition: background .85s ease;
+}
+
+.stage {
+  position: relative; width: 100%; height: 100%;
+  max-width: 460px; max-height: 920px; overflow: hidden;
+  background: linear-gradient(155deg, var(--bg-a) 0%, var(--bg-b) 50%, var(--bg-c) 100%);
+  transition: background .9s var(--ease-stage), color .45s ease;
+}
+@media (min-width: 540px) {
+  .stage {
+    height: min(94vh, 860px); border-radius: 32px;
+    border: 1px solid var(--card-border);
+    box-shadow: 0 36px 100px rgba(0, 0, 0, 0.46), inset 0 1px 0 var(--card-highlight);
+  }
+}
+
+/* 三团呼吸柔光极光 + 电影暗角 + 艺术纹理层 */
+.aurora-layer { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.orb {
+  position: absolute; border-radius: 50%; filter: blur(68px);
+  will-change: transform, background; transition: background 1.1s ease;
+}
+.orb-1 { width: 360px; height: 360px; top: -120px; left: -100px; background: var(--aurora-1); animation: driftA 14s ease-in-out infinite alternate; }
+.orb-2 { width: 320px; height: 320px; bottom: -100px; right: -90px; background: var(--aurora-2); animation: driftB 17s ease-in-out infinite alternate; }
+.orb-3 { width: 260px; height: 260px; top: 44%; left: 54%; background: var(--aurora-3); animation: driftC 20s ease-in-out infinite alternate; }
+@keyframes driftA { 0%{transform:translate(0,0) scale(1)} 100%{transform:translate(52px,42px) scale(1.18)} }
+@keyframes driftB { 0%{transform:translate(0,0) scale(1.06)} 100%{transform:translate(-48px,-36px) scale(0.9)} }
+@keyframes driftC { 0%{transform:translate(-50%,-50%) scale(.9)} 100%{transform:translate(-26%,-66%) scale(1.22)} }
+
+.vignette {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: radial-gradient(circle at 50% 45%, transparent 56%, rgba(0, 0, 0, 0.24) 100%);
+  opacity: .75; transition: opacity .5s;
+}
+html[data-theme="film"] .vignette { opacity: .18; }
+
+.paper-grain {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity .5s;
+  background-image:
+    radial-gradient(rgba(110,84,56,0.085) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(160,128,92,0.055) 1px, transparent 1px);
+  background-size: 18px 18px, 34px 34px;
+}
+html[data-theme="film"] .paper-grain { opacity: 1; }
+
+/* 杂志内框（editorial / polaroid_warm / botanical 流派展示细雅画报边线） */
+.arch-frame {
+  position: absolute; inset: 12px; border-radius: 22px; pointer-events: none; z-index: 2;
+  border: 1px solid transparent; transition: border-color .5s;
+}
+html[data-arch="editorial"] .arch-frame,
+html[data-arch="botanical"] .arch-frame {
+  border-color: var(--card-border);
+}
+.film-rails { position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .45s; }
+html[data-arch="polaroid_warm"] .film-rails,
+html[data-arch="sunset_film"] .film-rails { opacity: .34; }
+.film-rails::before, .film-rails::after {
+  content: ""; position: absolute; top: 16px; bottom: 16px; width: 9px;
+  background: repeating-linear-gradient(to bottom, transparent 0 11px, var(--card-border) 11px 21px);
+}
+.film-rails::before { left: 6px; }
+.film-rails::after { right: 6px; }
+
+#bg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
+/* 顶部进度条与高定控制栏 */
+.top-hud {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 20;
+  padding: calc(env(safe-area-inset-top, 10px) + 10px) 16px 6px;
+  display: flex; flex-direction: column; gap: 9px;
+}
+.progress-bars { display: flex; gap: 3px; }
+.pbar { flex: 1; height: 2.5px; border-radius: 99px; background: rgba(148,163,184,.26); overflow: hidden; cursor: pointer; }
+.pbar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 99px; transition: width .38s var(--ease-stage); }
+.pbar.done i, .pbar.active i { width: 100%; }
+.pbar.active i { box-shadow: 0 0 8px var(--accent); }
+
+.hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.hud-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 999px;
+  border: 1px solid var(--card-border); background: var(--pill-bg); color: var(--text);
+  font-size: 11px; font-weight: 600; cursor: pointer;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 var(--card-highlight);
+  transition: transform .15s, background .2s;
+}
+.hud-btn:active { transform: scale(.93); }
+.hud-actions { display: flex; align-items: center; gap: 6px; }
+.bgm-wave { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+.bgm-wave i { display: block; width: 2px; height: 4px; border-radius: 2px; background: var(--accent); }
+.bgm-wave.playing i:nth-child(1) { animation: eqBar .8s ease-in-out infinite alternate; }
+.bgm-wave.playing i:nth-child(2) { animation: eqBar .62s .15s ease-in-out infinite alternate; }
+.bgm-wave.playing i:nth-child(3) { animation: eqBar .95s .08s ease-in-out infinite alternate; }
+@keyframes eqBar { 0%{height:3px} 100%{height:11px} }
+
+/* 抽屉通用（目录抽屉 & 高定画风切换抽屉） */
+.drawer-mask {
+  position: absolute; inset: 0; z-index: 35;
+  background: rgba(8, 10, 20, .56); backdrop-filter: blur(10px);
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .25s ease;
+}
+.drawer-mask.open { opacity: 1; pointer-events: auto; }
+.drawer-sheet {
+  width: 100%; max-height: 76%; overflow-y: auto;
+  border-radius: 26px 26px 0 0; padding: 16px 18px 26px;
+  background: var(--bg-b); border-top: 1px solid var(--card-border);
+  transform: translateY(28px); transition: transform .3s var(--ease-stage);
+}
+.drawer-mask.open .drawer-sheet { transform: translateY(0); }
+.drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.toc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.toc-item {
+  display: flex; align-items: center; gap: 8px; padding: 9px 11px;
+  border-radius: 13px; border: 1px solid var(--card-border);
+  background: var(--card); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; text-align: left;
+}
+.toc-item.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+.toc-num { font-size: 11px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+.style-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.style-card {
+  display: flex; align-items: center; gap: 9px; padding: 10px 11px;
+  border-radius: 15px; border: 1.5px solid var(--card-border);
+  background: var(--card); color: var(--text); cursor: pointer; text-align: left;
+  transition: border-color .2s, transform .15s;
+}
+.style-card.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+.style-dot { width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0; border: 1px solid rgba(255,255,255,.22); }
+.style-card strong { display: block; font-size: 12px; }
+.style-card small { display: block; font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+/* ==================== 翻页舞台与电影级错层入场 ==================== */
+.slides-wrap { position: relative; width: 100%; height: 100%; z-index: 5; }
+.slide {
+  position: absolute; inset: 0;
+  padding: 72px 22px 68px;
+  display: flex; flex-direction: column; justify-content: center; align-items: stretch;
+  opacity: 0; pointer-events: none;
+  transform: translateY(42px) scale(.95);
+  filter: blur(4px);
+  transition: opacity var(--dur-slide) var(--ease-stage), transform var(--dur-slide) var(--ease-stage), filter .5s ease;
+}
+.slide.active { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); filter: blur(0); }
+.slide.prev { opacity: 0; transform: translateY(-34px) scale(1.03); filter: blur(3px); }
+.slide-inner {
+  width: 100%; display: flex; flex-direction: column; gap: 11px;
+  transform-origin: center center; will-change: transform;
+}
+
+/* 杂志巨幅艺术水印序号 */
+.slide-wm {
+  position: absolute; top: 64px; right: 16px; pointer-events: none; z-index: 0;
+  font-family: var(--font-serif); font-size: 96px; font-weight: 800; line-height: 1;
+  color: var(--wm-color); letter-spacing: -0.04em;
+  transform: translateY(14px); opacity: 0; transition: opacity .9s ease .15s, transform 1s var(--ease-stage) .1s;
+}
+.slide.active .slide-wm { opacity: 1; transform: translateY(0); }
+.slide > *:not(.slide-wm) { position: relative; z-index: 1; }
+
+.slide .anim {
+  opacity: 0; transform: translateY(24px) scale(.97);
+  transition: opacity var(--dur-item) var(--ease-item), transform var(--dur-item) var(--ease-item);
+}
+.slide.active .anim { opacity: 1; transform: translateY(0) scale(1); }
+.slide.active .d1 { transition-delay: .05s; }
+.slide.active .d2 { transition-delay: .16s; }
+.slide.active .d3 { transition-delay: .28s; }
+.slide.active .d4 { transition-delay: .40s; }
+.slide.active .d5 { transition-delay: .52s; }
+.slide.active .d6 { transition-delay: .64s; }
+
+/* 高级排版与荧光重点笔触 */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent);
+}
+.eyebrow::before { content: ""; width: 16px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.hero-title {
+  font-family: var(--font-serif); font-size: clamp(19px, 5.6vw, 25px); line-height: 1.32;
+  font-weight: 700; letter-spacing: -0.01em;
+  white-space: nowrap; max-width: 100%;
+}
+.hl-accent {
+  color: var(--accent);
+  background: linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--accent) 22%, transparent) 62%);
+  padding: 0 3px; border-radius: 3px;
+}
+.sub-copy { font-size: 13px; line-height: 1.74; color: var(--muted); }
+.sub-copy strong { color: var(--text); font-weight: 700; }
+
+.whisper-quote {
+  position: relative; padding: 11px 14px 11px 16px; border-radius: 15px;
+  background: var(--card); border: 1px solid var(--card-border);
+  box-shadow: inset 0 1px 0 var(--card-highlight);
+  font-size: 12.4px; line-height: 1.66; color: var(--muted);
+}
+.whisper-quote::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px;
+  border-radius: 3px; background: linear-gradient(180deg, var(--accent), var(--accent2));
+}
+
+.big-num {
+  font-size: 52px; line-height: 1.02; font-weight: 900; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, var(--accent), var(--accent2) 60%, var(--accent3));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+html[data-theme="film"] .big-num {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+.glass-card {
+  position: relative;
+  background: var(--card); border: 1px solid var(--card-border);
+  border-radius: 20px; padding: 14px 15px;
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .12), inset 0 1px 0 var(--card-highlight);
+}
+html[data-theme="film"] .glass-card {
+  border-radius: 16px;
+  box-shadow: 0 10px 28px rgba(82, 60, 38, 0.08), inset 0 1px 0 var(--card-highlight);
+}
+
+.stat-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
+.stat-grid > * { min-width: 0; overflow: hidden; }
+.stat-box {
+  background: var(--card); border: 1px solid var(--card-border);
+  border-radius: 16px; padding: 11px 13px; min-width: 0;
+  box-shadow: inset 0 1px 0 var(--card-highlight);
+}
+.stat-box .sv { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat-box .sv.sv-date { font-size: 18px; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em; font-family: inherit; }
+.stat-box .sv .sv-unit { font-size: 12.5px; font-weight: 600; opacity: 0.78; margin-left: 2px; }
+.stat-box .sl { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.badge-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px;
+  background: var(--pill-bg); border: 1px solid var(--card-border);
+  box-shadow: inset 0 1px 0 var(--card-highlight);
+  font-size: 11.5px; font-weight: 600; color: var(--text);
+}
+
+.cta-btn {
+  position: relative; overflow: hidden; border: none; border-radius: 999px; padding: 13px 28px;
+  font-size: 15px; font-weight: 700; letter-spacing: .03em; background: var(--btn-bg); color: var(--btn-text);
+  cursor: pointer; box-shadow: 0 14px 36px var(--shadow-glow);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform .18s;
+}
+.cta-btn::after {
+  content: ""; position: absolute; top: 0; left: -75%; width: 50%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.42), transparent);
+  transform: skewX(-22deg); animation: btnShimmer 3.2s ease-in-out infinite;
+}
+@keyframes btnShimmer { 0%,60%{left:-75%} 100%{left:145%} }
+.cta-btn:active { transform: scale(.95); }
+.cta-btn.ghost { background: var(--card-strong); color: var(--text); border: 1px solid var(--card-border); box-shadow: none; }
+.cta-btn.ghost::after { display: none; }
+
+/* 封面双聊天气泡光环 */
+.cover-emblem { position: relative; width: 156px; height: 130px; margin: 2px auto; display: flex; align-items: center; justify-content: center; }
+.cover-ring { position: absolute; width: 126px; height: 126px; border-radius: 50%; border: 1px dashed var(--card-border); animation: spinSlow 24s linear infinite; }
+.cover-ring.r2 { width: 150px; height: 150px; border-style: dotted; opacity: .65; animation: spinSlow 36s linear infinite reverse; }
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+.bubble-pair { position: relative; width: 116px; height: 84px; }
+.chat-bub {
+  position: absolute; width: 66px; height: 56px; border-radius: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-serif); font-size: 24px; font-weight: 800; color: #fff;
+  box-shadow: 0 14px 32px var(--shadow-glow), inset 0 1px 1px rgba(255,255,255,.38);
+}
+.chat-bub.b1 { left: 2px; top: 4px; border-bottom-left-radius: 6px; background: linear-gradient(135deg, var(--accent), var(--accent2)); animation: floatB1 3.8s ease-in-out infinite; }
+.chat-bub.b2 { right: 2px; bottom: 2px; border-bottom-right-radius: 6px; background: linear-gradient(135deg, var(--accent2), var(--accent3)); animation: floatB2 4.2s ease-in-out infinite; }
+.avatar-pair { position: relative; width: 142px; height: 92px; display: flex; align-items: center; justify-content: center; }
+.wx-av-ring {
+  position: relative; width: 78px; height: 78px; border-radius: 50%; padding: 3px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 14px 32px var(--shadow-glow), 0 0 0 2px rgba(255,255,255,.16);
+  flex-shrink: 0;
+}
+.wx-av-ring.av-a { z-index: 2; transform: translateX(10px) rotate(-3deg); animation: floatB1 4.0s ease-in-out infinite; }
+.wx-av-ring.av-b { z-index: 1; transform: translateX(-10px) rotate(3deg); background: linear-gradient(135deg, var(--accent2), var(--accent3)); animation: floatB2 4.4s ease-in-out infinite; }
+.wx-av-ring.av-single { width: 88px; height: 88px; animation: floatB1 4.2s ease-in-out infinite; }
+.wx-av-img {
+  width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
+  border: 2.5px solid var(--bg-b); background: var(--card-strong);
+}
+.wx-av-fallback {
+  width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-serif); font-size: 26px; font-weight: 800; color: #fff;
+  border: 2.5px solid var(--bg-b);
+}
+@keyframes floatB1 { 0%,100%{transform:translate(0,0) rotate(-3deg)} 50%{transform:translate(3px,-7px) rotate(2deg)} }
+@keyframes floatB2 { 0%,100%{transform:translate(0,0) rotate(3deg)} 50%{transform:translate(-3px,6px) rotate(-2deg)} }
+
+.stamp {
+  display: inline-block; padding: 4px 13px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); color: var(--accent);
+  font-size: 11px; font-weight: 700; letter-spacing: .12em;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* 365 天星图 / 四季 / 七天 / 媒体墙 / 图形动效 */
+.heat-wrap { width: 100%; overflow: hidden; padding: 2px 0; }
+.heat-grid { display: flex; gap: 2.5px; justify-content: center; }
+.heat-col { display: flex; flex-direction: column; gap: 2.5px; flex: 1; min-width: 0; }
+.heat-cell { width: 100%; aspect-ratio: 1; border-radius: 2.5px; opacity: 0; transform: scale(.25); transition: opacity .42s ease, transform .46s var(--ease-item); }
+.slide.active .heat-cell { opacity: 1; transform: scale(1); }
+
+.season-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.season-card {
+  position: relative; overflow: hidden; border-radius: 17px; padding: 13px 13px 11px;
+  background: var(--card); border: 1px solid var(--card-border); box-shadow: inset 0 1px 0 var(--card-highlight);
+  opacity: 0; transform: translateY(16px) scale(.95); transition: opacity .52s ease, transform .58s var(--ease-item);
+}
+.slide.active .season-card { opacity: 1; transform: translateY(0) scale(1); }
+.season-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--sc, var(--accent)); }
+.season-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.season-name { font-size: 13px; font-weight: 700; }
+.season-val { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.season-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.season-bar { height: 5px; border-radius: 99px; background: rgba(148,163,184,.16); margin-top: 8px; overflow: hidden; }
+.season-fill { height: 100%; width: 0%; border-radius: 99px; background: var(--sc, var(--accent)); transition: width .95s var(--ease-stage) .3s; }
+
+.wk-chart { display: flex; align-items: flex-end; gap: 7px; height: 146px; padding: 12px 4px 2px; }
+.wk-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 5px; }
+.wk-num { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wk-track { width: 100%; flex: 1; display: flex; align-items: flex-end; }
+.wk-bar { width: 100%; height: 0%; min-height: 5px; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, var(--accent), var(--accent2)); transition: height .85s var(--ease-item); }
+.wk-bar.peak { background: linear-gradient(180deg, #fbbf24, var(--accent)); box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 45%, transparent); }
+.wk-lbl { font-size: 11px; font-weight: 600; color: var(--muted); }
+
+.media-wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.media-card {
+  position: relative; overflow: hidden; border-radius: 17px; padding: 12px 13px;
+  background: var(--card); border: 1px solid var(--card-border); box-shadow: inset 0 1px 0 var(--card-highlight);
+  display: flex; align-items: center; gap: 10px;
+  opacity: 0; transform: translateY(16px) scale(.94); transition: opacity .52s ease, transform .58s var(--ease-item);
+}
+.slide.active .media-card { opacity: 1; transform: translateY(0) scale(1); }
+.media-card::after { content: ""; position: absolute; right: -16px; bottom: -16px; width: 58px; height: 58px; border-radius: 50%; background: var(--mc, var(--accent)); opacity: .18; filter: blur(12px); }
+.media-ico {
+  width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+  background: color-mix(in srgb, var(--mc, var(--accent)) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mc, var(--accent)) 35%, transparent);
+}
+.media-val { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.media-lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+.draw-line { stroke-dasharray: 1400; stroke-dashoffset: 1400; transition: stroke-dashoffset 1.35s var(--ease-stage) .22s; }
+.slide.active .draw-line { stroke-dashoffset: 0; }
+.draw-area { opacity: 0; transition: opacity .9s ease .48s; }
+.slide.active .draw-area { opacity: 1; }
+.clock-ray { stroke-dasharray: 120; stroke-dashoffset: 120; transition: stroke-dashoffset .72s var(--ease-stage); }
+.slide.active .clock-ray { stroke-dashoffset: 0; }
+.radar-poly { transform-origin: 130px 116px; transform: scale(0.14); opacity: 0; transition: transform .9s var(--ease-item) .24s, opacity .55s ease .2s; }
+.slide.active .radar-poly { transform: scale(1); opacity: 1; }
+
+.period-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.period-pill { border-radius: 13px; padding: 9px 5px; text-align: center; background: var(--card); border: 1px solid var(--card-border); box-shadow: inset 0 1px 0 var(--card-highlight); }
+.period-pill .pi { font-size: 14px; }
+.period-pill .pv { font-size: 13px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.period-pill .pl { font-size: 10px; color: var(--muted); }
+
+.ratio-track { display: flex; height: 13px; border-radius: 99px; overflow: hidden; background: rgba(148,163,184,.18); margin: 9px 0 6px; }
+.ratio-a, .ratio-b { width: 0%; transition: width .95s var(--ease-stage) .26s; }
+.ratio-a { background: linear-gradient(90deg, var(--self-col), var(--accent2)); }
+.ratio-b { background: linear-gradient(90deg, var(--other-col), #60a5fa); }
+
+.rank-row { display: flex; align-items: center; gap: 8px; margin: 7px 0; font-size: 12.5px; }
+.rank-name { width: 86px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.rank-bar { flex: 1; height: 9px; border-radius: 99px; background: rgba(148,163,184,.16); overflow: hidden; }
+.rank-fill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .92s var(--ease-stage) .28s; }
+.rank-val { width: 54px; text-align: right; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.duet-row { display: flex; flex-direction: column; gap: 4px; padding: 9px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--card-border); box-shadow: inset 0 1px 0 var(--card-highlight); }
+.duet-head { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; }
+.duet-nums { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.ms-timeline { display: flex; flex-direction: column; gap: 8px; }
+.ms-row {
+  display: flex; align-items: center; gap: 9px; padding: 8px 11px; border-radius: 13px;
+  background: var(--card); border: 1px solid var(--card-border);
+  opacity: 0; transform: translateX(-16px); transition: opacity .48s ease, transform .52s var(--ease-item);
+}
+.slide.active .ms-row { opacity: 1; transform: translateX(0); }
+.ms-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 0 9px var(--accent); }
+.ms-num { font-size: 12.5px; font-weight: 800; color: var(--accent); min-width: 74px; font-variant-numeric: tabular-nums; }
+.ms-date { font-size: 11.5px; color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.word-cloud { display: flex; flex-wrap: wrap; gap: 8px 9px; align-items: center; justify-content: center; padding: 4px 2px; }
+.w-bubble {
+  display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; border-radius: 999px;
+  background: var(--card-strong); border: 1px solid var(--card-border); font-weight: 700;
+  animation: floatTag 4.4s ease-in-out infinite;
+}
+.w-bubble.shared { background: color-mix(in srgb, var(--accent) 18%, var(--card)); border-color: color-mix(in srgb, var(--accent) 48%, transparent); }
+@keyframes floatTag { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+.emo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.emo-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border-radius: 15px;
+  background: var(--card); border: 1px solid var(--card-border); box-shadow: inset 0 1px 0 var(--card-highlight);
+  opacity: 0; transform: scale(.86); transition: opacity .44s ease, transform .5s var(--ease-item);
+}
+.slide.active .emo-tile { opacity: 1; transform: scale(1); }
+.emo-tile img { width: 32px; height: 32px; object-fit: contain; }
+.emo-tile .ec { font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.emo-tile .en { font-size: 10px; color: var(--muted); }
+.wx-emo { width: 1.25em; height: 1.25em; vertical-align: -0.22em; margin: 0 1px; display: inline-block; }
+
+/* ==================== 「我们」深度记忆篇章高定排版 ==================== */
+.mem-scroll {
+  overflow-y: auto; max-height: 56vh; padding: 2px 4px 4px 0;
+  display: flex; flex-direction: column; gap: 10px;
+  touch-action: pan-y; -webkit-overflow-scrolling: touch;
+}
+.mem-scroll::-webkit-scrollbar { width: 3px; }
+.mem-scroll::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 99px; }
+
+.letter-paper {
+  position: relative; padding: 20px 19px 18px; border-radius: 22px;
+  background: linear-gradient(155deg, var(--card-strong), var(--card));
+  border: 1px solid var(--card-border);
+  box-shadow: 0 16px 40px rgba(0,0,0,.14), inset 0 1px 0 var(--card-highlight);
+  font-family: var(--font-serif); font-size: 14.5px; line-height: 1.92; color: var(--text);
+}
+.letter-paper.handwritten {
+  font-family: var(--font-hand);
+  font-size: 16.5px; line-height: 2.04; letter-spacing: .04em;
+  background-image:
+    repeating-linear-gradient(to bottom, transparent 0, transparent 32px, color-mix(in srgb, var(--card-border) 55%, transparent) 32px, color-mix(in srgb, var(--card-border) 55%, transparent) 33px),
+    linear-gradient(155deg, var(--card-strong), var(--card));
+  background-position: 0 20px, 0 0;
+}
+.letter-paper p { margin-bottom: 11px; text-indent: 1.6em; }
+.letter-paper p:last-child { margin-bottom: 0; }
+.letter-sign {
+  margin-top: 12px; text-align: right; font-size: 13px; color: var(--accent);
+  font-family: var(--font-hand); font-weight: 700; letter-spacing: .08em;
+}
+
+/* 第 6 页生活化分享去处卡片 */
+.place-list { display: flex; flex-direction: column; gap: 7px; }
+.place-row {
+  display: flex; align-items: center; gap: 9px; padding: 8px 11px; border-radius: 13px;
+  background: var(--card); border: 1px solid var(--card-border);
+  box-shadow: inset 0 1px 0 var(--card-highlight);
+}
+.place-ico { font-size: 15px; width: 22px; text-align: center; flex-shrink: 0; }
+.place-name { font-size: 12.2px; font-weight: 600; color: var(--text); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.place-cnt { font-size: 11.5px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+
+/* ChatLab 七大 Tab 全量高定图表组件 */
+.mini-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.mini-card {
+  background: var(--card); border: 1px solid var(--card-border);
+  border-radius: 14px; padding: 9px 11px; min-width: 0;
+  box-shadow: inset 0 1px 0 var(--card-highlight);
+}
+.mini-card .mt { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+.mini-card .mv { font-size: 14.5px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.mini-card .ms { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.38; }
+.pk-pair { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 4px; }
+.pk-pair span { font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pk-pair .pa { color: var(--self-col); }
+.pk-pair .pb { color: var(--other-col); }
+
+.hm7x24 { display: flex; flex-direction: column; gap: 3px; width: 100%; }
+.hm7-row { display: grid; grid-template-columns: 24px repeat(24, minmax(0, 1fr)); gap: 2px; align-items: center; }
+.hm7-lbl { font-size: 9px; color: var(--muted); font-weight: 600; }
+.hm7-cell { width: 100%; aspect-ratio: 1; border-radius: 2px; }
+.hm7-axis { display: flex; justify-content: space-between; padding-left: 26px; font-size: 9px; color: var(--muted); margin-top: 3px; }
+
+.year-row { display: flex; flex-direction: column; gap: 4px; padding: 8px 11px; border-radius: 13px; background: var(--card); border: 1px solid var(--card-border); }
+.year-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
+.year-bar { height: 6px; border-radius: 99px; background: rgba(148,163,184,.16); overflow: hidden; }
+.year-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+
+.modal-bar-row { display: flex; align-items: center; gap: 5px; font-size: 10.5px; margin: 3.5px 0; }
+.modal-bar-row .mw { width: 16px; font-weight: 700; text-align: center; }
+.modal-bar-row .mtk { flex: 1; height: 6px; border-radius: 99px; background: rgba(148,163,184,.15); overflow: hidden; }
+.modal-bar-row .mfl { height: 100%; border-radius: 99px; }
+.modal-bar-row .mc { width: 34px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 10px; }
+
+.cp-shared-tag {
+  display: inline-block; padding: 0 4px; border-radius: 4px; margin-left: 3px;
+  font-size: 9px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent);
+}
+
+.story-card {
+  position: relative; padding: 13px 14px 13px 16px; border-radius: 17px;
+  background: var(--card); border: 1px solid var(--card-border);
+  box-shadow: 0 8px 22px rgba(0,0,0,.09), inset 0 1px 0 var(--card-highlight);
+}
+.story-card::before {
+  content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3.5px;
+  border-radius: 3px; background: linear-gradient(180deg, var(--accent), var(--accent2));
+}
+.story-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
+.story-title { font-size: 14px; font-weight: 800; color: var(--text); font-family: var(--font-serif); }
+.story-tag {
+  font-size: 10px; font-weight: 700; padding: 2.5px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent);
+}
+.story-body { font-size: 12.3px; line-height: 1.66; color: var(--muted); }
+.story-quote {
+  position: relative; margin-top: 9px; padding: 8px 11px 8px 12px; border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-left: 2.5px solid color-mix(in srgb, var(--accent) 62%, transparent);
+  font-family: var(--font-serif); font-size: 11.8px; line-height: 1.64;
+  color: var(--text); opacity: .92; letter-spacing: .01em;
+}
+.story-quote-mark { color: var(--accent); font-weight: 700; margin-right: 2px; opacity: .88; }
+
+/* 拍立得大引号原话卡（纯粹原话，零多余副文案） */
+.quote-polaroid {
+  position: relative; padding: 16px 16px 14px; border-radius: 18px;
+  background: linear-gradient(160deg, var(--card-strong), var(--card));
+  border: 1px solid var(--card-border);
+  box-shadow: 0 10px 26px rgba(0,0,0,.11), inset 0 1px 0 var(--card-highlight);
+  transition: transform .35s var(--ease-item);
+}
+.quote-polaroid:nth-child(odd) { transform: rotate(-.5deg); }
+.quote-polaroid:nth-child(even) { transform: rotate(.5deg); }
+.quote-mark {
+  position: absolute; top: 4px; right: 12px; font-family: Georgia, serif;
+  font-size: 46px; line-height: 1; color: color-mix(in srgb, var(--accent) 22%, transparent);
+  pointer-events: none;
+}
+.quote-txt { font-family: var(--font-serif); font-size: 14.5px; font-weight: 700; line-height: 1.72; color: var(--text); padding-right: 16px; }
+.quote-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; margin-top: 10px; gap: 10px; }
+.quote-meta .q-date { color: var(--muted); font-variant-numeric: tabular-nums; }
+.quote-meta .q-author { color: var(--accent); font-weight: 700; margin-left: auto; text-align: right; }
+
+/* 原话版式变体 2：仿微信左右气泡回放 */
+.quote-bubble-row { display: flex; flex-direction: column; gap: 4px; }
+.quote-bubble-row.is-self { align-items: flex-end; }
+.quote-bubble-row.is-other { align-items: flex-start; }
+.quote-bubble {
+  max-width: 90%; padding: 12px 15px; border-radius: 18px;
+  font-size: 13.8px; line-height: 1.66; color: var(--text);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 8px 22px rgba(0,0,0,.10), inset 0 1px 0 var(--card-highlight);
+}
+.quote-bubble-row.is-self .quote-bubble {
+  border-bottom-right-radius: 5px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--self-col) 26%, var(--card-strong)), var(--card));
+}
+.quote-bubble-row.is-other .quote-bubble {
+  border-bottom-left-radius: 5px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--other-col) 22%, var(--card-strong)), var(--card));
+}
+.quote-bubble-meta { font-size: 10.5px; color: var(--muted); padding: 0 6px; }
+
+/* 原话版式变体 3：诗集留白书签 */
+.quote-literary {
+  padding: 18px 18px 15px; border-radius: 14px; text-align: center;
+  background: var(--card); border-top: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-bottom: 1px solid var(--card-border);
+}
+.quote-literary .quote-txt { padding-right: 0; font-size: 15px; line-height: 1.82; }
+.quote-literary .quote-meta { justify-content: center; gap: 12px; opacity: .88; }
+
+/* 封面版式变体：杂志大字报 / 拍立得相框 */
+.cover-editorial { text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 13px; padding: 0 4px; }
+.cover-editorial .hero-title { font-size: 31px; line-height: 1.24; }
+.cover-editorial .editorial-rule { width: 52px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.cover-polaroid-frame {
+  width: 100%; max-width: 316px; margin: 0 auto; padding: 18px 18px 20px; border-radius: 18px;
+  background: linear-gradient(160deg, var(--card-strong), var(--card));
+  border: 1.5px solid var(--card-border);
+  box-shadow: 0 22px 54px rgba(0,0,0,.24), inset 0 1px 0 var(--card-highlight);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+
+/* AI 生成专属安全矢量插画容器 */
+.scene-art-wrap {
+  width: 100%; max-width: 340px; margin: 2px auto 0; pointer-events: none;
+  opacity: 0; transform: translateY(10px) scale(.96);
+  transition: opacity 1s ease .25s, transform 1s var(--ease-stage) .25s;
+}
+.slide.active .scene-art-wrap { opacity: .92; transform: translateY(0) scale(1); }
+.ai-scene-svg { width: 100%; height: auto; max-height: 106px; display: block; filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--accent) 20%, transparent)); }
+
+/* 长信杂志首字下沉变体 */
+.letter-paper.dropcap p:first-of-type { text-indent: 0; }
+.letter-paper.dropcap p:first-of-type::first-letter {
+  float: left; font-size: 40px; line-height: .95; padding: 4px 8px 0 0;
+  color: var(--accent); font-weight: 800; font-family: var(--font-serif);
+}
+
+/* 数据页故事回填小注脚 */
+.data-note-line {
+  font-size: 10.8px; color: var(--muted); line-height: 1.48;
+  margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--card-border);
+}
+.topday-item { display: flex; flex-direction: column; gap: 3px; margin: 8px 0; }
+.topday-note { font-size: 11px; color: var(--muted); padding-left: 28px; line-height: 1.45; }
+.ms-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+
+/* ==================== 「只有我们懂」互动默契小问答 ==================== */
+.quiz-progress { display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
+.quiz-dot { width: 22px; height: 4px; border-radius: 99px; background: rgba(148,163,184,.26); transition: background .3s, width .3s; }
+.quiz-dot.active { width: 34px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.quiz-dot.done { background: #34d399; }
+.quiz-card {
+  padding: 16px 16px 14px; border-radius: 20px;
+  background: linear-gradient(155deg, var(--card-strong), var(--card));
+  border: 1px solid var(--card-border);
+  box-shadow: 0 14px 36px rgba(0,0,0,.15), inset 0 1px 0 var(--card-highlight);
+  display: flex; flex-direction: column; gap: 11px;
+}
+.quiz-q { font-family: var(--font-serif); font-size: 16px; font-weight: 700; line-height: 1.56; color: var(--text); }
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+.quiz-opt {
+  width: 100%; text-align: left; padding: 11px 13px; border-radius: 13px;
+  border: 1px solid var(--card-border); background: var(--card); color: var(--text);
+  font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 9px;
+  transition: transform .15s, border-color .2s, background .2s;
+}
+.quiz-opt:active { transform: scale(.98); }
+.quiz-opt .qo-tag {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; background: var(--pill-bg); color: var(--accent);
+}
+.quiz-opt.correct { border-color: #34d399; background: rgba(52,211,153,.18); }
+.quiz-opt.correct .qo-tag { background: #34d399; color: #052e16; }
+.quiz-opt.wrong { border-color: #fb7185; background: rgba(251,113,133,.14); opacity: .78; }
+.quiz-reveal {
+  padding: 11px 13px; border-radius: 13px; font-size: 12.2px; line-height: 1.62; color: var(--text);
+  background: color-mix(in srgb, var(--accent) 13%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+}
+.quiz-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+/* ==================== 点击拆封隐藏彩蛋信封 ==================== */
+.env-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.env-box {
+  position: relative; width: 100%; max-width: 344px; min-height: 220px;
+  cursor: pointer; perspective: 900px;
+}
+.env-shell {
+  position: relative; width: 100%; min-height: 210px; border-radius: 22px;
+  background: linear-gradient(155deg, var(--card-strong), var(--card));
+  border: 1.5px solid var(--card-border);
+  box-shadow: 0 20px 50px rgba(0,0,0,.22), inset 0 1px 0 var(--card-highlight);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 26px 20px; text-align: center;
+  transition: transform .55s var(--ease-stage), opacity .45s ease;
+}
+.env-flap {
+  position: absolute; top: 0; left: 0; right: 0; height: 92px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 22%, var(--card-strong)), transparent);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center; transition: transform .65s var(--ease-stage);
+  border-radius: 22px 22px 0 0;
+}
+.env-seal {
+  position: relative; z-index: 2; width: 58px; height: 58px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; font-size: 24px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 10px 28px var(--shadow-glow), inset 0 1px 2px rgba(255,255,255,.45);
+  animation: pulseSeal 2.6s ease-in-out infinite;
+}
+@keyframes pulseSeal { 0%,100%{transform:scale(1)} 50%{transform:scale(1.07)} }
+.env-box.opened .env-flap { transform: rotateX(180deg); }
+.env-box.opened .env-shell { display: none; }
+.env-letter {
+  display: none; width: 100%;
+  animation: unfoldPaper .62s var(--ease-stage) forwards;
+}
+.env-box.opened .env-letter { display: block; }
+@keyframes unfoldPaper {
+  0% { opacity: 0; transform: translateY(28px) scale(.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 给来年的小小约定卡片（手账暖心段落，告别干瘪标题党） */
+.promise-card {
+  position: relative; padding: 14px 15px 14px 17px; border-radius: 17px;
+  background: linear-gradient(155deg, var(--card-strong), var(--card));
+  border: 1px solid var(--card-border);
+  box-shadow: 0 8px 24px rgba(0,0,0,.08), inset 0 1px 0 var(--card-highlight);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.promise-card::before {
+  content: ""; position: absolute; left: 0; top: 13px; bottom: 13px; width: 3px;
+  border-radius: 3px; background: linear-gradient(180deg, var(--accent), var(--accent2));
+}
+.promise-head { display: flex; align-items: center; gap: 8px; }
+.promise-num {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10.5px; font-weight: 800; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.promise-title { font-size: 14px; font-weight: 800; color: var(--text); font-family: var(--font-serif); line-height: 1.38; }
+.promise-body { font-size: 12.6px; line-height: 1.72; color: var(--muted); }
+
+.summary-card {
+  position: relative; overflow: hidden; border-radius: 22px; padding: 18px 18px 16px;
+  background: linear-gradient(145deg, var(--card-strong), var(--card));
+  border: 1.5px solid var(--card-border);
+  box-shadow: 0 18px 46px rgba(0,0,0,.18), inset 0 1px 0 var(--card-highlight);
+}
+.summary-card::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,.16) 50%, transparent 80%);
+  transform: translateX(-100%); animation: cardGleam 4.6s ease-in-out infinite;
+}
+@keyframes cardGleam { 0%,55%{transform:translateX(-110%)} 100%{transform:translateX(120%)} }
+
+.bottom-cue {
+  position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+  left: 0; right: 0; z-index: 15;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 11px; color: var(--soft); cursor: pointer;
+}
+.cue-arrow { width: 10px; height: 10px; border-top: 2px solid var(--muted); border-left: 2px solid var(--muted); transform: rotate(45deg); animation: cueBounce 1.5s ease-in-out infinite; }
+@keyframes cueBounce { 0%,100%{transform:translateY(3px) rotate(45deg);opacity:.4} 50%{transform:translateY(-3px) rotate(45deg);opacity:1} }
+
+.desk-nav { display: none; position: fixed; right: max(14px, calc(50% - 284px)); top: 50%; transform: translateY(-50%); z-index: 26; flex-direction: column; gap: 9px; }
+@media (min-width: 580px) { .desk-nav { display: flex; } }
+.desk-nav button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--card-border); background: var(--pill-bg); color: var(--text); cursor: pointer; font-size: 13px; backdrop-filter: blur(12px); }
+
+.overlay-screen {
+  position: absolute; inset: 0; z-index: 40;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 28px; text-align: center; gap: 14px;
+  background: linear-gradient(160deg, var(--bg-a), var(--bg-b) 55%, var(--bg-c));
+}
+.overlay-screen[hidden] { display: none !important; }
+.pass-input {
+  width: 100%; max-width: 265px; padding: 13px 16px; border-radius: 14px;
+  border: 1.5px solid var(--card-border); background: var(--card-strong);
+  color: var(--text); font-size: 16px; text-align: center; letter-spacing: .12em; outline: none;
+}
+.pass-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.shake { animation: shakeX .36s ease; }
+@keyframes shakeX { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+
+.poster-modal {
+  position: fixed; inset: 0; z-index: 80; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 20px; background: rgba(6,8,16,.88); backdrop-filter: blur(12px);
+}
+.poster-modal.open { display: flex; }
+.poster-modal img { max-width: min(92vw, 390px); max-height: 76vh; border-radius: 20px; box-shadow: 0 24px 64px rgba(0,0,0,.55); }
+.poster-tip { font-size: 12px; color: rgba(255,255,255,.82); text-align: center; }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="stage" id="stage">
+    <div class="aurora-layer"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+    <div class="vignette"></div>
+    <div class="paper-grain"></div>
+    <div class="arch-frame"></div>
+    <div class="film-rails"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- 顶部控制栏 -->
+    <div class="top-hud" id="top-hud" hidden>
+      <div class="progress-bars" id="progress-bars"></div>
+      <div class="hud-row">
+        <button class="hud-btn" id="toc-btn" type="button"><span id="hud-frame">01 / 20</span> <span>▾</span></button>
+        <div class="hud-actions">
+          <button class="hud-btn" id="style-btn" type="button">✦ 画风</button>
+          <button class="hud-btn" id="bgm-btn" type="button">
+            <span class="bgm-wave" id="bgm-wave"><i></i><i></i><i></i></span>
+            <span id="bgm-txt">轻音</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 章节目录抽屉 -->
+    <div class="drawer-mask" id="toc-drawer">
+      <div class="drawer-sheet">
+        <div class="drawer-head">
+          <strong style="font-size:14px">✦ 画册章节目录</strong>
+          <button class="hud-btn" id="toc-close" type="button">收起</button>
+        </div>
+        <div class="toc-grid" id="toc-grid"></div>
+      </div>
+    </div>
+
+    <!-- 高定画风切换抽屉（支持 AI 定制款 + 6 大视觉流派） -->
+    <div class="drawer-mask" id="style-drawer">
+      <div class="drawer-sheet">
+        <div class="drawer-head">
+          <strong style="font-size:14px">🎨 切换画册美学流派</strong>
+          <button class="hud-btn" id="style-close" type="button">完成</button>
+        </div>
+        <p id="style-design-note" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.5" hidden></p>
+        <div class="style-grid" id="style-grid"></div>
+      </div>
+    </div>
+
+    <div class="slides-wrap" id="slides-wrap"></div>
+
+    <div class="bottom-cue" id="bottom-cue" hidden>
+      <div class="cue-arrow"></div>
+      <span>轻轻上滑，翻开下一页</span>
+    </div>
+
+    <div class="overlay-screen" id="loading-screen">
+      <div class="cover-emblem"><div class="cover-ring"></div><div class="bubble-pair"><div class="chat-bub b1">✦</div><div class="chat-bub b2">♡</div></div></div>
+      <div style="font-size:15px;font-weight:700" id="loading-title">正在轻轻展信...</div>
+      <div class="sub-copy" style="font-size:12px">本机端到端解密中 · 云端不留明文</div>
+    </div>
+    <!--WXE_STREAM_FLUSH-->
+
+    <div class="overlay-screen" id="lock-screen" hidden>
+      <div class="cover-emblem"><div class="cover-ring"></div><div class="bubble-pair"><div class="chat-bub b1">🔒</div><div class="chat-bub b2">✉</div></div></div>
+      <h2 class="hero-title" style="font-size:24px">这本回忆画册已轻轻上锁</h2>
+      <p class="sub-copy" style="max-width:280px">输入我们约定的暗号即可拆封，所有解密仅在当前设备本地完成。</p>
+      <input class="pass-input" id="pass-input" type="password" placeholder="输入访问暗号" autocomplete="off">
+      <div id="pass-err" style="font-size:12px;color:var(--accent);min-height:18px"></div>
+      <button class="cta-btn" id="unlock-btn" type="button">拆封我们的回忆 ✦</button>
+    </div>
+
+    <div class="overlay-screen" id="error-screen" hidden>
+      <div class="cover-emblem" style="filter:grayscale(.35)"><div class="cover-ring"></div><div class="bubble-pair"><div class="chat-bub b1">🌙</div><div class="chat-bub b2">✦</div></div></div>
+      <h2 class="hero-title" style="font-size:23px" id="err-title">这份记忆已轻轻收起</h2>
+      <p class="sub-copy" style="max-width:290px" id="err-desc">该分享链接可能已过期、已被主人收回，或链接缺少解密密钥片段。</p>
+    </div>
+  </div>
+    <div class="desk-nav" id="desk-nav" hidden>
+      <button type="button" id="desk-prev" title="上一页">↑</button>
+      <button type="button" id="desk-next" title="下一页">↓</button>
+    </div>
+</div>
+
+<div class="poster-modal" id="poster-modal">
+  <img id="poster-img" src="" alt="年度聊天纪念明信片">
+  <div class="poster-tip">微信内可长按上方明信片保存或转发 · 电脑端已自动尝试保存 PNG</div>
+  <button class="cta-btn ghost" id="poster-close" type="button" style="padding:9px 22px;font-size:13px">回到画册</button>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const fmtNum = n => Number(n || 0).toLocaleString('zh-CN');
+  const fmtWan = n => { const v = Number(n || 0); return v >= 10000 ? `${(v / 10000).toFixed(1)} 万` : v.toLocaleString('zh-CN'); };
+  const fmtPct = v => Math.max(0, Math.min(100, Math.round(Number(v || 0))));
+  // 统一固定按北京时间（UTC+8）格式化日期，彻底不受设备海外时区影响
+  const fmtDateCN = ts => {
+    if (!ts) return '-';
+    const d = new Date(Number(ts) * 1000 + 8 * 3600000);
+    return `${d.getUTCFullYear()}.${String(d.getUTCMonth()+1).padStart(2,'0')}.${String(d.getUTCDate()).padStart(2,'0')}`;
+  };
+  const fmtDur = sec => {
+    if (sec == null || !isFinite(sec)) return '-';
+    if (sec < 60) return `${Math.max(1, Math.round(sec))} 秒`;
+    if (sec < 3600) return `${Math.round(sec / 60)} 分钟`;
+    return `${(sec / 3600).toFixed(1)} 小时`;
+  };
+  const b64uToBytes = s => {
+    const pad = '='.repeat((4 - s.length % 4) % 4);
+    const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + pad);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+  const getMediaCount = (ms, zhKey, enKey) => ms ? Number(ms[zhKey] ?? ms[enKey] ?? 0) : 0;
+  const weekdayLabel = iso => {
+    try {
+      const [y, m, d] = String(iso).split('-').map(Number);
+      return ['周日','周一','周二','周三','周四','周五','周六'][new Date(Date.UTC(y, m - 1, d)).getUTCDay()] || '';
+    } catch { return ''; }
+  };
+
+  let REPORT = null, SLIDES = [], curIdx = 0, lockedEnvelope = null, urlKeyBytes = null;
+  let activeStyleKey = 'celestial';
+  let activeParticleScene = 'constellation';
+
+  // ==================== 6 大高定画风预设 + AI 专属定制 ====================
+  const STYLE_PRESETS = {
+    celestial:     { name: '星河漫游', sub: '极光星轨 · 星座连线', theme: 'nebula', arch: 'celestial',     particle: 'constellation',  motion: 'cinematic', swatch: 'linear-gradient(135deg,#fb7185,#818cf8,#0b0d20)' },
+    sunset_film:   { name: '落日胶片', sub: '暮霞橘紫 · 暖光散景', theme: 'nebula', arch: 'sunset_film',   particle: 'bokeh_rain',     motion: 'silk',      swatch: 'linear-gradient(135deg,#fb923c,#fb7185,#241128)' },
+    ocean_mist:    { name: '海雾微光', sub: '青蓝丝绸 · 流体极光', theme: 'nebula', arch: 'ocean_mist',    particle: 'aurora_ribbons', motion: 'silk',      swatch: 'linear-gradient(135deg,#38bdf8,#2dd4bf,#06131f)' },
+    botanical:     { name: '花信手账', sub: '温润暖纸 · 飘落花瓣', theme: 'film',   arch: 'botanical',     particle: 'petals',         motion: 'bloom',     swatch: 'linear-gradient(135deg,#f6ece8,#c4566e,#368061)' },
+    editorial:     { name: '杂志画报', sub: '奶油留白 · 典雅框线', theme: 'film',   arch: 'editorial',     particle: 'fireflies',      motion: 'editorial', swatch: 'linear-gradient(135deg,#f9f6f0,#9f3a38,#2c5f63)' },
+    polaroid_warm: { name: '暖灯拍立得', sub: '焦糖胶片 · 萤火微尘', theme: 'film',   arch: 'polaroid_warm', particle: 'fireflies',      motion: 'bloom',     swatch: 'linear-gradient(135deg,#fdf6ea,#c65a34,#2f7d76)' },
+  };
+
+  function clearCustomPalette() {
+    const r = document.documentElement.style;
+    ['--bg-a','--bg-b','--bg-c','--accent','--accent2','--accent3','--self-col','--other-col'].forEach(k => r.removeProperty(k));
+  }
+
+  function applyDesignStyle(styleKey) {
+    const root = document.documentElement;
+    clearCustomPalette();
+    const aiDesign = REPORT && REPORT.ai_insights && REPORT.ai_insights.ai_design;
+    if (styleKey === 'ai_custom' && aiDesign) {
+      activeStyleKey = 'ai_custom';
+      root.dataset.theme = aiDesign.is_light ? 'film' : 'nebula';
+      root.dataset.arch = aiDesign.archetype || 'celestial';
+      root.dataset.motion = aiDesign.motion_style || 'cinematic';
+      activeParticleScene = aiDesign.particle_scene || 'constellation';
+      const p = aiDesign.palette || {};
+      if (p.bg_a) root.style.setProperty('--bg-a', p.bg_a);
+      if (p.bg_b) root.style.setProperty('--bg-b', p.bg_b);
+      if (p.bg_c) root.style.setProperty('--bg-c', p.bg_c);
+      if (p.accent) root.style.setProperty('--accent', p.accent);
+      if (p.accent2) root.style.setProperty('--accent2', p.accent2);
+      if (p.accent3) root.style.setProperty('--accent3', p.accent3);
+      if (p.self_color) root.style.setProperty('--self-col', p.self_color);
+      if (p.other_color) root.style.setProperty('--other-col', p.other_color);
+      const archMeta = STYLE_PRESETS[aiDesign.archetype] || STYLE_PRESETS.celestial;
+      document.getElementById('style-btn').textContent = `✦ AI 高定 · ${archMeta.name}`;
+    } else {
+      const preset = STYLE_PRESETS[styleKey] || (styleKey === 'film' ? STYLE_PRESETS.polaroid_warm : STYLE_PRESETS.celestial);
+      activeStyleKey = Object.keys(STYLE_PRESETS).find(k => STYLE_PRESETS[k] === preset) || 'celestial';
+      root.dataset.theme = preset.theme;
+      root.dataset.arch = preset.arch;
+      root.dataset.motion = preset.motion;
+      activeParticleScene = preset.particle;
+      document.getElementById('style-btn').textContent = `✦ ${preset.name}`;
+    }
+    document.querySelectorAll('.style-card').forEach(el => el.classList.toggle('active', el.dataset.skey === activeStyleKey));
+    initParticles();
+  }
+
+  function renderStyleDrawer() {
+    const grid = document.getElementById('style-grid');
+    const noteEl = document.getElementById('style-design-note');
+    const aiDesign = REPORT && REPORT.ai_insights && REPORT.ai_insights.ai_design;
+    const items = [];
+    if (aiDesign && aiDesign.palette) {
+      const p = aiDesign.palette;
+      items.push({
+        key: 'ai_custom', name: '专属定制画风', sub: '为这段回忆量身调色',
+        swatch: `linear-gradient(135deg,${p.accent},${p.accent2},${p.bg_a})`,
+      });
+      if (aiDesign.design_note) {
+        noteEl.textContent = `✨ ${aiDesign.design_note}`;
+        noteEl.hidden = false;
+      } else { noteEl.hidden = true; }
+    } else {
+      noteEl.hidden = true;
+    }
+    Object.entries(STYLE_PRESETS).forEach(([k, v]) => items.push({ key: k, name: v.name, sub: v.sub, swatch: v.swatch }));
+    grid.innerHTML = items.map(it => `<button type="button" class="style-card ${activeStyleKey === it.key ? 'active' : ''}" data-skey="${it.key}">
+      <span class="style-dot" style="background:${it.swatch}"></span>
+      <span><strong>${esc(it.name)}</strong><small>${esc(it.sub)}</small></span>
+    </button>`).join('');
+    grid.querySelectorAll('.style-card').forEach(btn => btn.addEventListener('click', () => {
+      applyDesignStyle(btn.dataset.skey);
+      spawnBurst(0.5, 0.5);
+    }));
+  }
+
+  // ==================== 目录与画风抽屉事件 ====================
+  const tocDrawer = document.getElementById('toc-drawer');
+  const styleDrawer = document.getElementById('style-drawer');
+  document.getElementById('toc-btn').addEventListener('click', e => { e.stopPropagation(); styleDrawer.classList.remove('open'); tocDrawer.classList.toggle('open'); });
+  document.getElementById('toc-close').addEventListener('click', () => tocDrawer.classList.remove('open'));
+  tocDrawer.addEventListener('click', e => { if (e.target === tocDrawer) tocDrawer.classList.remove('open'); });
+  document.getElementById('style-btn').addEventListener('click', e => { e.stopPropagation(); tocDrawer.classList.remove('open'); renderStyleDrawer(); styleDrawer.classList.toggle('open'); });
+  document.getElementById('style-close').addEventListener('click', () => styleDrawer.classList.remove('open'));
+  styleDrawer.addEventListener('click', e => { if (e.target === styleDrawer) styleDrawer.classList.remove('open'); });
+
+  // ==================== 5 套高级 Canvas 物理粒子引擎 ====================
+  let animRAF = null, particles = [], bursts = [], shoot = null, frameTick = 0;
+
+  function spawnBurst(nx = 0.5, ny = 0.52) {
+    const c = document.getElementById('bg-canvas');
+    if (!c) return;
+    const w = c.clientWidth || 390, h = c.clientHeight || 844;
+    const cx = w * nx, cy = h * ny;
+    const st = getComputedStyle(document.documentElement);
+    const colors = [st.getPropertyValue('--accent').trim() || '#fb7185', st.getPropertyValue('--accent2').trim() || '#a78bfa', st.getPropertyValue('--accent3').trim() || '#38bdf8', '#fbbf24'];
+    for (let i = 0; i < 18; i++) {
+      const ang = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.3;
+      const spd = 1.5 + Math.random() * 2.8;
+      bursts.push({ x: cx, y: cy, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd - 0.35, r: 1.6 + Math.random()*2.3, life: 1, col: colors[i % colors.length] });
+    }
+  }
+
+  function initParticles() {
+    const c = document.getElementById('bg-canvas');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = c.clientWidth || 390, h = c.clientHeight || 844;
+    c.width = w * dpr; c.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const scene = activeParticleScene || 'constellation';
+    const isLight = document.documentElement.dataset.theme === 'film';
+    const count = scene === 'petals' ? 24 : (scene === 'bokeh_rain' ? 26 : (scene === 'fireflies' ? 34 : 56));
+    particles = Array.from({ length: count }, (_, idx) => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: scene === 'bokeh_rain' ? (10 + Math.random() * 26) : (scene === 'petals' ? (4.5 + Math.random() * 4.5) : (0.9 + Math.random() * 2.2)),
+      a: Math.random() * Math.PI * 2, rot: Math.random() * Math.PI * 2,
+      sp: 0.012 + Math.random() * 0.022,
+      vx: (Math.random() - 0.5) * (scene === 'petals' ? 0.45 : 0.25),
+      vy: scene === 'petals' ? (0.35 + Math.random() * 0.45) : (scene === 'bokeh_rain' ? (0.18 + Math.random() * 0.28) : (-0.10 - Math.random() * 0.22)),
+      idx,
+    }));
+    if (animRAF) cancelAnimationFrame(animRAF);
+    function tick() {
+      frameTick += 0.012;
+      ctx.clearRect(0, 0, w, h);
+      const st = getComputedStyle(document.documentElement);
+      const cA = st.getPropertyValue('--accent').trim() || '#fb7185';
+      const cB = st.getPropertyValue('--accent2').trim() || '#a78bfa';
+      const cC = st.getPropertyValue('--accent3').trim() || '#38bdf8';
+
+      // 流体极光丝绸波浪
+      if (scene === 'aurora_ribbons') {
+        for (let k = 0; k < 3; k++) {
+          ctx.beginPath();
+          const baseY = h * (0.24 + k * 0.26);
+          for (let x = 0; x <= w; x += 24) {
+            const y = baseY + Math.sin(x * 0.012 + frameTick * (1.2 + k * 0.4) + k * 2) * (24 + k * 8);
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = k === 0 ? cA : (k === 1 ? cB : cC);
+          ctx.globalAlpha = isLight ? 0.14 : 0.18;
+          ctx.lineWidth = 22 + k * 8;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      for (const p of particles) {
+        p.a += p.sp; p.rot += 0.014;
+        p.x += p.vx + Math.sin(p.a) * (scene === 'petals' ? 0.35 : 0.14);
+        p.y += p.vy;
+        if (p.y < -36) { p.y = h + 30; p.x = Math.random() * w; }
+        if (p.y > h + 36) { p.y = -30; p.x = Math.random() * w; }
+        if (p.x < -30) p.x = w + 24;
+        if (p.x > w + 30) p.x = -24;
+
+        const alpha = (Math.sin(p.a) * 0.35 + 0.55);
+        const col = p.idx % 3 === 0 ? cA : (p.idx % 3 === 1 ? cB : cC);
+
+        if (scene === 'petals') {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.scale(1, 0.55 + Math.abs(Math.sin(p.a)) * 0.45);
+          ctx.globalAlpha = alpha * (isLight ? 0.36 : 0.48);
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r, p.r * 0.58, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (scene === 'bokeh_rain') {
+          const rg = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.r);
+          rg.addColorStop(0, col);
+          rg.addColorStop(1, 'transparent');
+          ctx.globalAlpha = alpha * (isLight ? 0.12 : 0.16);
+          ctx.fillStyle = rg;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+        } else if (scene === 'fireflies') {
+          const glow = p.r * 4.2;
+          const rg = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, glow);
+          rg.addColorStop(0, col); rg.addColorStop(1, 'transparent');
+          ctx.globalAlpha = alpha * (isLight ? 0.32 : 0.58);
+          ctx.fillStyle = rg;
+          ctx.beginPath(); ctx.arc(p.x, p.y, glow, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+        } else {
+          ctx.globalAlpha = alpha * (isLight ? 0.34 : 0.72);
+          ctx.fillStyle = p.idx % 4 === 0 ? '#ffffff' : col;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // 星座近邻细线连接 + 流星
+      if (scene === 'constellation') {
+        ctx.lineWidth = 0.7;
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < Math.min(particles.length, i + 10); j++) {
+            const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+            const dist = dx * dx + dy * dy;
+            if (dist < 4900) {
+              ctx.globalAlpha = (1 - dist / 4900) * (isLight ? 0.10 : 0.18);
+              ctx.strokeStyle = cB;
+              ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+        if (!isLight) {
+          if (!shoot && Math.random() < 0.01) shoot = { x: Math.random()*w*0.75 + w*0.2, y: Math.random()*h*0.32, vx: -8.5, vy: 4.8, life: 1 };
+          if (shoot) {
+            const grad = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.vx*6, shoot.y - shoot.vy*6);
+            grad.addColorStop(0, `rgba(255,248,230,${shoot.life*0.85})`); grad.addColorStop(1, 'rgba(255,248,230,0)');
+            ctx.strokeStyle = grad; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(shoot.x - shoot.vx*6, shoot.y - shoot.vy*6); ctx.stroke();
+            shoot.x += shoot.vx; shoot.y += shoot.vy; shoot.life -= 0.032;
+            if (shoot.life <= 0) shoot = null;
+          }
+        }
+      }
+
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i]; b.x += b.vx; b.y += b.vy; b.vx *= 0.96; b.vy *= 0.96; b.life -= 0.026;
+        if (b.life <= 0) { bursts.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.max(0, b.life * 0.85); ctx.fillStyle = b.col;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r * b.life, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+      }
+      animRAF = requestAnimationFrame(tick);
+    }
+    tick();
+  }
+  window.addEventListener('resize', () => initParticles());
+
+  // ==================== 温柔轻音 + 翻页轻音 ====================
+  let audioCtx = null, bgmOn = false, bgmTimer = null, chordStep = 0;
+  const CHORDS = [[261.63,329.63,392.00,493.88,587.33],[220.00,261.63,329.63,392.00,493.88],[174.61,220.00,261.63,329.63,440.00],[196.00,246.94,293.66,392.00,493.88]];
+  function playNote(freq, delay, dur = 2.6, peak = 0.024) {
+    if (!audioCtx || !bgmOn) return;
+    const now = audioCtx.currentTime + delay, osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(peak, now + 0.14); g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + dur + 0.04);
+  }
+  function playChime() { if (audioCtx && bgmOn) playNote([523.25,587.33,659.25,783.99,880.0][curIdx % 5], 0, 0.7, 0.017); }
+  function scheduleChord() {
+    if (!bgmOn) return;
+    CHORDS[chordStep++ % CHORDS.length].forEach((f, idx) => playNote(f, idx * 0.30, 3.2, idx === 0 ? 0.026 : 0.015));
+    bgmTimer = setTimeout(scheduleChord, 3500);
+  }
+  function setBgm(on) {
+    bgmOn = !!on;
+    const wave = document.getElementById('bgm-wave'), txt = document.getElementById('bgm-txt');
+    if (bgmOn) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx && AC) audioCtx = new AC();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        clearTimeout(bgmTimer); scheduleChord();
+      } catch {}
+      wave.classList.add('playing'); txt.textContent = '轻音';
+    } else { clearTimeout(bgmTimer); wave.classList.remove('playing'); txt.textContent = '静音'; }
+  }
+  document.getElementById('bgm-btn').addEventListener('click', e => { e.stopPropagation(); setBgm(!bgmOn); });
+
+  // ==================== 微信表情与解密解压 ====================
+  const EMO_RE = /\[([A-Za-z0-9!！\-\u4e00-\u9fff ]{1,18})\]/g;
+  function getSprite(name) {
+    const map = (REPORT && REPORT.emoji_sprites) || {};
+    return name ? (map[name] || map[name.toLowerCase()] || '') : '';
+  }
+  function renderRich(text) {
+    const safe = esc(text || '');
+    if (!safe.includes('[')) return safe;
+    return safe.replace(EMO_RE, (full, name) => {
+      const uri = getSprite(name);
+      return uri ? `<img class="wx-emo" src="${uri}" alt="${full}" title="${full}">` : full;
+    });
+  }
+  async function inflateZlib(buf) {
+    const ds = new DecompressionStream('deflate');
+    return await new Response(new Blob([buf]).stream().pipeThrough(ds)).text();
+  }
+  async function decryptEnvelope(env, keyBytes, passcode = '') {
+    let aesKeyBytes = keyBytes;
+    if (env.locked) {
+      if (!passcode) throw new Error('请输入访问暗号');
+      const pwBytes = new TextEncoder().encode(':' + passcode);
+      const combined = new Uint8Array(keyBytes.length + pwBytes.length);
+      combined.set(keyBytes, 0); combined.set(pwBytes, keyBytes.length);
+      const baseKey = await crypto.subtle.importKey('raw', combined, 'PBKDF2', false, ['deriveBits']);
+      aesKeyBytes = new Uint8Array(await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt: b64uToBytes(env.salt), iterations: env.iter || 60000, hash: 'SHA-256' }, baseKey, 256
+      ));
+    }
+    const cryptoKey = await crypto.subtle.importKey('raw', aesKeyBytes, { name: 'AES-GCM' }, false, ['decrypt']);
+    const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64uToBytes(env.iv) }, cryptoKey, b64uToBytes(env.ct));
+    return JSON.parse(env.z === 1 ? await inflateZlib(plainBuf) : new TextDecoder().decode(plainBuf));
+  }
+
+  // ==================== 高级平滑贝塞尔 SVG 图表 ====================
+  function smoothPath(pts) {
+    if (!pts.length) return '';
+    if (pts.length === 1) return `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    }
+    return d;
+  }
+
+  function buildMonthlySvg(monthly) {
+    const entries = Object.entries(monthly || {}).slice(-12);
+    if (!entries.length) return '';
+    const W = 320, H = 108, padX = 14, padY = 16;
+    const maxV = Math.max(1, ...entries.map(([, v]) => v));
+    const pts = entries.map(([, v], i) => [
+      entries.length === 1 ? W / 2 : padX + (i / (entries.length - 1)) * (W - padX * 2),
+      H - padY - (v / maxV) * (H - padY * 2 - 10),
+    ]);
+    const pathD = smoothPath(pts);
+    const areaD = `${pathD} L ${pts[pts.length-1][0].toFixed(1)} ${H - padY} L ${pts[0][0].toFixed(1)} ${H - padY} Z`;
+    const labels = entries.map(([m], i) => {
+      if (entries.length > 7 && i % 2 !== 0 && i !== entries.length - 1) return '';
+      return `<text x="${pts[i][0].toFixed(1)}" y="${H - 1}" text-anchor="middle" font-size="8.5" fill="currentColor" opacity="0.6">${esc(m.slice(5))}月</text>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:108px;overflow:visible">
+      <defs>
+        <linearGradient id="mgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity="0.42"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
+        <linearGradient id="mstroke" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="var(--accent2)"/><stop offset="50%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--accent3)"/></linearGradient>
+      </defs>
+      <path class="draw-area" d="${areaD}" fill="url(#mgrad)"/>
+      <path class="draw-line" d="${pathD}" fill="none" stroke="url(#mstroke)" stroke-width="3" stroke-linecap="round"/>
+      ${pts.map(([x,y], i) => `<circle class="draw-area" style="transition-delay:${(0.45+i*0.05).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="var(--accent)" stroke="#fff" stroke-width="1"/>`).join('')}
+      ${labels}
+    </svg>`;
+  }
+
+  function buildDualHourlySvg(hSelf, hOther, nameA, nameB) {
+    if (!hSelf || hSelf.length !== 24 || !hOther || hOther.length !== 24) return '';
+    const W = 320, H = 88, padX = 10, padY = 14;
+    const maxV = Math.max(1, ...hSelf, ...hOther);
+    const toPts = arr => arr.map((v, i) => [padX + (i / 23) * (W - padX * 2), H - padY - (v / maxV) * (H - padY * 2 - 4)]);
+    const pA = toPts(hSelf), pB = toPts(hOther);
+    const dA = smoothPath(pA), dB = smoothPath(pB);
+    const areaA = `${dA} L ${W - padX} ${H - padY} L ${padX} ${H - padY} Z`;
+    const areaB = `${dB} L ${W - padX} ${H - padY} L ${padX} ${H - padY} Z`;
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:88px;overflow:visible">
+      <path class="draw-area" d="${areaA}" fill="var(--self-col)" fill-opacity="0.16"/>
+      <path class="draw-area" d="${areaB}" fill="var(--other-col)" fill-opacity="0.14"/>
+      <path class="draw-line" d="${dA}" fill="none" stroke="var(--self-col)" stroke-width="2.4" stroke-linecap="round"/>
+      <path class="draw-line" style="transition-delay:.36s" d="${dB}" fill="none" stroke="var(--other-col)" stroke-width="2.4" stroke-linecap="round"/>
+      ${[0,6,12,18,23].map(h => `<text x="${(padX+(h/23)*(W-padX*2)).toFixed(1)}" y="${H-1}" text-anchor="middle" font-size="8.2" fill="currentColor" opacity="0.56">${h}时</text>`).join('')}
+    </svg>
+    <div style="display:flex;justify-content:center;gap:14px;font-size:10.5px;color:var(--muted);margin-top:2px">
+      <span><i style="display:inline-block;width:10px;height:3px;border-radius:2px;background:var(--self-col);vertical-align:middle;margin-right:4px"></i>${esc(nameA)} 作息</span>
+      <span><i style="display:inline-block;width:10px;height:3px;border-radius:2px;background:var(--other-col);vertical-align:middle;margin-right:4px"></i>${esc(nameB)} 作息</span>
+    </div>`;
+  }
+
+  function buildClockSvg(hourly) {
+    const arr = (hourly && hourly.length === 24) ? hourly : new Array(24).fill(0);
+    const maxV = Math.max(1, ...arr);
+    const cx = 120, cy = 120, rIn = 40, rMax = 92;
+    const bars = arr.map((v, h) => {
+      const ang = (h / 24) * Math.PI * 2 - Math.PI / 2;
+      const len = rIn + Math.max(5, Math.sqrt(v / maxV) * (rMax - rIn));
+      const x1 = cx + Math.cos(ang)*rIn, y1 = cy + Math.sin(ang)*rIn;
+      const x2 = cx + Math.cos(ang)*len, y2 = cy + Math.sin(ang)*len;
+      const col = (h >= 23 || h < 6) ? 'var(--accent2)' : (h < 12 ? '#fbbf24' : (h < 18 ? 'var(--accent3)' : 'var(--accent)'));
+      return `<line class="clock-ray" style="transition-delay:${(0.12+h*0.028).toFixed(3)}s" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="5.2" stroke-linecap="round" opacity="${(0.38+0.62*(v/maxV)).toFixed(2)}"/>`;
+    }).join('');
+    const marks = [[0,'0点'],[6,'6点'],[12,'12点'],[18,'18点']].map(([h, lbl]) => {
+      const ang = (h / 24) * Math.PI * 2 - Math.PI / 2;
+      return `<text x="${(cx+Math.cos(ang)*106).toFixed(1)}" y="${(cy+Math.sin(ang)*106+3).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.64">${lbl}</text>`;
+    }).join('');
+    return `<svg viewBox="0 0 240 240" style="width:184px;height:184px;margin:0 auto;display:block">
+      <circle cx="${cx}" cy="${cy}" r="${rIn-3}" fill="var(--card)" stroke="var(--card-border)" stroke-width="1"/>
+      ${bars}${marks}
+      <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.62">北京时间</text>
+      <text x="${cx}" y="${cy+13}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accent)">24H 节律</text>
+    </svg>`;
+  }
+
+  function buildTypeDonutSvg(items, total) {
+    const colors = ['#fb7185', '#38bdf8', '#fbbf24', '#a78bfa', '#34d399', '#fb923c', '#94a3b8'];
+    const R = 58, C = 2 * Math.PI * R;
+    let offset = 0;
+    const segs = items.map((it, idx) => {
+      const frac = Math.max(0.015, it.count / Math.max(1, total));
+      const len = frac * C;
+      const seg = `<circle cx="76" cy="76" r="${R}" fill="none" stroke="${colors[idx % colors.length]}" stroke-width="17" stroke-dasharray="${len.toFixed(1)} ${(C - len).toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 76 76)"/>`;
+      offset += len;
+      return seg;
+    }).join('');
+    return `<div style="display:flex;align-items:center;gap:14px">
+      <svg viewBox="0 0 152 152" style="width:136px;height:136px;flex-shrink:0">
+        <circle cx="76" cy="76" r="${R}" fill="none" stroke="rgba(148,163,184,.16)" stroke-width="17"/>
+        ${segs}
+        <text x="76" y="72" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.6">共 ${items.length} 类</text>
+        <text x="76" y="90" text-anchor="middle" font-size="13" font-weight="800" fill="var(--accent)">对话形态</text>
+      </svg>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+        ${items.map((it, idx) => `<div style="display:flex;align-items:center;gap:6px;font-size:11.5px">
+          <i style="width:8px;height:8px;border-radius:3px;flex-shrink:0;background:${colors[idx % colors.length]}"></i>
+          <span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(it.name)}</span>
+          <strong style="font-variant-numeric:tabular-nums">${(it.count / Math.max(1, total) * 100).toFixed(1)}%</strong>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  function buildRadarSvg(posA, posB, nameA, nameB) {
+    const dims = [['叙事感','noun'],['情绪浓度','adverb'],['温柔亲和','modal'],['细腻描绘','adj'],['鲜活行动','verb']];
+    const norm = p => {
+      const raw = dims.map(([, k]) => Math.log1p(Number((p && p[k]) || 0)));
+      const mx = Math.max(0.01, ...raw);
+      return raw.map(v => 0.24 + 0.72 * (v / mx));
+    };
+    const hasA = posA && Object.values(posA).some(v => Number(v) > 0);
+    const hasB = posB && Object.values(posB).some(v => Number(v) > 0);
+    const vA = hasA ? norm(posA) : null, vB = hasB ? norm(posB) : null;
+    const cx = 130, cy = 116, R = 72;
+    const pt = (i, r) => { const a = (i / 5) * Math.PI * 2 - Math.PI / 2; return [cx + Math.cos(a)*R*r, cy + Math.sin(a)*R*r]; };
+    const rings = [0.25,0.5,0.75,1].map(r => `<polygon points="${[0,1,2,3,4].map(i=>pt(i,r).map(n=>n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="currentColor" opacity="0.15" stroke-width="1"/>`).join('');
+    const axes = [0,1,2,3,4].map(i => {
+      const [x,y] = pt(i,1), [lx,ly] = pt(i,1.25);
+      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="currentColor" opacity="0.15"/><text x="${lx.toFixed(1)}" y="${(ly+3).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor" opacity="0.82">${dims[i][0]}</text>`;
+    }).join('');
+    const polyA = vA ? vA.map((r,i)=>pt(i,r).map(n=>n.toFixed(1)).join(',')).join(' ') : '';
+    const polyB = vB ? vB.map((r,i)=>pt(i,r).map(n=>n.toFixed(1)).join(',')).join(' ') : '';
+    return `<svg viewBox="0 0 260 232" style="width:228px;height:202px;margin:0 auto;display:block">
+      ${rings}${axes}
+      ${polyA ? `<polygon class="radar-poly" points="${polyA}" fill="var(--self-col)" fill-opacity="0.28" stroke="var(--self-col)" stroke-width="2.2"/>` : ''}
+      ${polyB ? `<polygon class="radar-poly" style="transition-delay:.36s" points="${polyB}" fill="var(--other-col)" fill-opacity="0.24" stroke="var(--other-col)" stroke-width="2.2"/>` : ''}
+    </svg>
+    <div style="display:flex;justify-content:center;gap:16px;font-size:11.5px;color:var(--muted)">
+      ${polyA ? `<span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--self-col);margin-right:5px"></i>${esc(nameA)}</span>` : ''}
+      ${polyB ? `<span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--other-col);margin-right:5px"></i>${esc(nameB)}</span>` : ''}
+    </div>`;
+  }
+
+  function buildHeatmapHtml(dailyMap) {
+    const keys = Object.keys(dailyMap || {}).sort();
+    if (!keys.length) return '';
+    const maxV = Math.max(1, ...Object.values(dailyMap));
+    const parseIso = s => { const [y,m,d] = s.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+    const endD = parseIso(keys[keys.length - 1]), firstD = parseIso(keys[0]);
+    const spanW = Math.max(16, Math.min(34, Math.ceil(((endD - firstD) / 86400000 + 1) / 7)));
+    const startD = new Date(endD.getTime() - (spanW * 7 - 1) * 86400000);
+    const cols = [], cur = new Date(startD.getTime());
+    for (let w = 0; w < spanW; w++) {
+      const cells = [];
+      for (let d = 0; d < 7; d++) {
+        const iso = `${cur.getUTCFullYear()}-${String(cur.getUTCMonth()+1).padStart(2,'0')}-${String(cur.getUTCDate()).padStart(2,'0')}`;
+        const v = dailyMap[iso] || 0;
+        let bg = 'rgba(148,163,184,.16)';
+        if (v > 0) {
+          const lv = Math.min(4, Math.ceil(Math.sqrt(v / maxV) * 4));
+          bg = `color-mix(in srgb, var(--accent) ${Math.round([0,0.3,0.54,0.78,1][lv]*100)}%, transparent)`;
+        }
+        cells.push(`<div class="heat-cell" style="background:${bg};transition-delay:${w*22+d*12}ms" title="${iso}: ${v}条"></div>`);
+        cur.setUTCDate(cur.getUTCDate() + 1);
+      }
+      cols.push(`<div class="heat-col">${cells.join('')}</div>`);
+    }
+    return `<div class="heat-wrap"><div class="heat-grid">${cols.join('')}</div></div>`;
+  }
+
+  function buildInitTrendSvg(traj, selfName) {
+    if (!traj || traj.length < 2) return '';
+    const W = 320, H = 82, px = 14, py = 12;
+    const pts = traj.map((t, i) => [
+      px + (i / (traj.length - 1)) * (W - px * 2),
+      H - py - (Math.max(0, Math.min(100, Number(t.self_init_pct || 0))) / 100) * (H - py * 2 - 4),
+    ]);
+    const d = smoothPath(pts);
+    const area = `${d} L ${pts[pts.length-1][0].toFixed(1)} ${H - py} L ${pts[0][0].toFixed(1)} ${H - py} Z`;
+    const midY = (H - py - 0.5 * (H - py * 2 - 4)).toFixed(1);
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:82px;overflow:visible">
+      <line x1="${px}" y1="${midY}" x2="${W - px}" y2="${midY}" stroke="currentColor" stroke-dasharray="3 3" opacity="0.28"/>
+      <text x="${W - px}" y="${Number(midY) - 3}" text-anchor="end" font-size="8" fill="currentColor" opacity="0.52">50% 均衡线</text>
+      <path class="draw-area" d="${area}" fill="var(--self-col)" fill-opacity="0.16"/>
+      <path class="draw-line" d="${d}" fill="none" stroke="var(--self-col)" stroke-width="2.4" stroke-linecap="round"/>
+      ${pts.map(([x,y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="var(--self-col)"/>`).join('')}
+      ${traj.map((t, i) => (i === 0 || i === traj.length - 1 || i % Math.max(1, Math.floor(traj.length / 4)) === 0)
+        ? `<text x="${pts[i][0].toFixed(1)}" y="${H - 1}" text-anchor="middle" font-size="8" fill="currentColor" opacity="0.56">${esc(String(t.ym).slice(5))}月</text>` : '').join('')}
+    </svg>`;
+  }
+
+  function buildTrajBarSvg(traj) {
+    if (!traj || !traj.length) return '';
+    const W = 320, H = 104, px = 10, py = 16;
+    const maxC = Math.max(1, ...traj.map(t => Number(t.convs || 0)));
+    const step = (W - px * 2) / traj.length;
+    const bw = Math.max(8, Math.min(20, step * 0.62));
+    const bars = traj.map((t, i) => {
+      const h = Math.max(4, (Number(t.convs || 0) / maxC) * (H - py * 2));
+      const x = px + i * step + (step - bw) / 2;
+      const y = H - py - h;
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="var(--accent)" opacity="0.82"/>` +
+        (traj.length <= 8 || i % 2 === 0 || i === traj.length - 1
+          ? `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 2}" text-anchor="middle" font-size="7.8" fill="currentColor" opacity="0.58">${esc(String(t.ym).slice(5))}月</text>` : '');
+    }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:104px;overflow:visible">${bars}</svg>`;
+  }
+
+  function buildMiniHistSvg(values, labels, colVar) {
+    if (!values || !values.length) return '';
+    const W = 152, H = 64, px = 4, py = 12;
+    const maxV = Math.max(1, ...values);
+    const step = (W - px * 2) / values.length;
+    const bw = Math.max(2.5, step * 0.7);
+    const rects = values.map((v, i) => {
+      const h = Math.max(2, (v / maxV) * (H - py - 6));
+      const x = px + i * step + (step - bw) / 2;
+      return `<rect x="${x.toFixed(1)}" y="${(H - py - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.8" fill="${colVar}" opacity="${(0.45 + 0.55 * (v / maxV)).toFixed(2)}"/>`;
+    }).join('');
+    const axis = labels.map(([idx, lbl]) => {
+      const x = px + idx * step + step / 2;
+      return `<text x="${x.toFixed(1)}" y="${H - 1}" text-anchor="middle" font-size="7.5" fill="currentColor" opacity="0.55">${esc(lbl)}</text>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:64px;overflow:visible">${rects}${axis}</svg>`;
+  }
+
+  function build7x24MatrixHtml(matrix) {
+    if (!Array.isArray(matrix) || matrix.length !== 7) return '';
+    const flat = matrix.flat().map(Number);
+    const maxV = Math.max(1, ...flat);
+    const wkLbls = ['一','二','三','四','五','六','日'];
+    const rows = matrix.map((row, wi) => {
+      const cells = (row || []).slice(0, 24).map((v, h) => {
+        const n = Number(v || 0);
+        const pct = n > 0 ? Math.max(16, Math.round(Math.sqrt(n / maxV) * 100)) : 0;
+        const bg = pct > 0 ? `color-mix(in srgb, var(--accent) ${pct}%, transparent)` : 'rgba(148,163,184,.12)';
+        return `<div class="hm7-cell" style="background:${bg}" title="周${wkLbls[wi]} ${h}:00 · ${n}条"></div>`;
+      }).join('');
+      return `<div class="hm7-row"><span class="hm7-lbl">周${wkLbls[wi]}</span>${cells}</div>`;
+    }).join('');
+    return `<div class="hm7x24">${rows}<div class="hm7-axis"><span>0时</span><span>6时</span><span>12时</span><span>18时</span><span>23时</span></div></div>`;
+  }
+
+  function buildMiniDonutSvg(items, centerLbl) {
+    const cols = ['#8b5cf6', '#fb7185', '#fb923c', '#34d399', '#38bdf8', '#fbbf24', '#94a3b8'];
+    const tot = Math.max(1, (items || []).reduce((s, x) => s + Number(x.count || 0), 0));
+    const R = 32, C = 2 * Math.PI * R;
+    let off = 0;
+    const segs = (items || []).slice(0, 6).map((it, idx) => {
+      const len = Math.max(0.02, Number(it.count || 0) / tot) * C;
+      const seg = `<circle cx="44" cy="44" r="${R}" fill="none" stroke="${cols[idx % cols.length]}" stroke-width="11" stroke-dasharray="${len.toFixed(1)} ${(C - len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 44 44)"/>`;
+      off += len;
+      return seg;
+    }).join('');
+    const topLeg = (items || []).slice(0, 3).map((it, idx) =>
+      `<span style="display:inline-flex;align-items:center;gap:3px;font-size:9.5px;color:var(--muted)"><i style="width:6px;height:6px;border-radius:2px;background:${cols[idx % cols.length]}"></i>${esc(it.name)} ${Math.round(it.count / tot * 100)}%</span>`
+    ).join('');
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+      <svg viewBox="0 0 88 88" style="width:78px;height:78px">
+        <circle cx="44" cy="44" r="${R}" fill="none" stroke="rgba(148,163,184,.16)" stroke-width="11"/>
+        ${segs}
+        <text x="44" y="47" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">${esc(centerLbl)}</text>
+      </svg>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px">${topLeg}</div>
+    </div>`;
+  }
+
+  // ==================== 构造完整高定画册（全篇「我们」共同视角，零 AI 第三者痕迹） ====================
+  function renderStory(data) {
+    REPORT = data;
+    const ai = (data.ai_insights && typeof data.ai_insights === 'object') ? data.ai_insights : null;
+    const aiDesign = (ai && ai.ai_design && typeof ai.ai_design === 'object') ? ai.ai_design : null;
+    const whispers = (aiDesign && aiDesign.chapter_whispers) || {};
+    const layoutVar = (aiDesign && aiDesign.layout_variants) || {};
+    const sceneSvg = (aiDesign && typeof aiDesign.scene_svg === 'string' && aiDesign.scene_svg.startsWith('<svg')) ? aiDesign.scene_svg : '';
+    const dataStories = (ai && ai.data_stories && typeof ai.data_stories === 'object') ? ai.data_stories : {};
+    const topDayNotes = dataStories.top_day_notes || {};
+    const seasonNotes = dataStories.season_notes || {};
+    const milestoneNotes = dataStories.milestone_notes || {};
+
+    // 优先尊重发布时明确选定的 7 套高定美学流派；默认 ai_custom 时启用 AI 定制色板
+    const reqStyle = String(data.style_key || '').trim();
+    if (reqStyle && reqStyle !== 'ai_custom' && STYLE_PRESETS[reqStyle]) {
+      applyDesignStyle(reqStyle);
+    } else if (aiDesign && aiDesign.palette) {
+      applyDesignStyle('ai_custom');
+    } else {
+      applyDesignStyle(data.theme === 'film' ? 'polaroid_warm' : 'celestial');
+    }
+
+    const isGroup = data.category === 'group';
+    const selfName = data.self_name || '我';
+    const peerName = data.peer_name || data.display_name || '你';
+    const rawScope = String(data.scope_label || '').trim();
+    const scopeLbl = (rawScope && !/^\d{4}-\d{2}-\d{2}\s*[~—-]\s*\d{4}-\d{2}-\d{2}$/.test(rawScope)) ? rawScope : (data.year ? `${data.year} 年度` : '精选时光');
+    const endYear = data.last_ts ? new Date(Number(data.last_ts) * 1000 + 8 * 3600000).getUTCFullYear() : new Date().getFullYear();
+    const nextYear = endYear + 1;
+    const books = Math.max(0.1, (data.total_chars || 0) / 18000).toFixed(1);
+    const wkNames = ['周一','周二','周三','周四','周五','周六','周日'];
+    const persona = data.persona || {};
+
+    // 生活化中文分享去处映射（兼容新旧载荷，彻底隐藏冰冷英文子域名）
+    const resolveSharePlaces = () => {
+      if (Array.isArray(data.share_places) && data.share_places.length) return data.share_places.slice(0, 4);
+      const mapRules = [
+        ['amap.com', '📍', '高德地图 · 一起去过的地方'],
+        ['map.baidu.com', '📍', '百度地图 · 标记的去处'],
+        ['mp.weixin.qq.com', '📖', '公众号好文'],
+        ['music.163.com', '🎵', '网易云音乐 · 一起听的歌'],
+        ['y.qq.com', '🎵', 'QQ 音乐 · 一起听的歌'],
+        ['bilibili.com', '📺', 'B站视频'],
+        ['b23.tv', '📺', 'B站视频'],
+        ['xiaohongshu.com', '📕', '小红书种草笔记'],
+        ['xhslink.com', '📕', '小红书种草笔记'],
+        ['dianping.com', '🍜', '大众点评 · 美食探店'],
+        ['meituan.com', '🍜', '美团 · 美食与生活'],
+        ['douyin.com', '🎬', '抖音日常'],
+        ['taobao.com', '🛍', '淘宝好物'],
+        ['jd.com', '🛍', '京东好物'],
+        ['zhihu.com', '💡', '知乎长文'],
+        ['weibo.com', '📰', '微博日常'],
+        ['douban.com', '🎞', '豆瓣书影音'],
+      ];
+      const agg = new Map();
+      (data.top_domains || []).forEach(d => {
+        const dom = String(d.domain || '').toLowerCase();
+        const cnt = Number(d.count || 0);
+        if (!dom || cnt <= 0) return;
+        const hit = mapRules.find(([suf]) => dom === suf || dom.endsWith('.' + suf));
+        if (!hit) return;
+        const k = hit[1] + '|' + hit[2];
+        agg.set(k, (agg.get(k) || 0) + cnt);
+      });
+      return [...agg.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, count]) => {
+        const [icon, label] = k.split('|');
+        return { icon, label, count };
+      });
+    };
+
+    const ms = data.media_summary || {};
+    const imgCnt = getMediaCount(ms,'图片','image'), voiceCnt = getMediaCount(ms,'语音','voice'),
+          videoCnt = getMediaCount(ms,'视频','video'), stickerCnt = getMediaCount(ms,'表情','sticker'),
+          callCnt = getMediaCount(ms,'通话','call'), linkCnt = getMediaCount(ms,'链接','link'),
+          fileCnt = getMediaCount(ms,'文件','file'), redCnt = getMediaCount(ms,'红包','redpacket'),
+          transCnt = getMediaCount(ms,'转账','transfer');
+    const totalLaugh = (data.laugh_self || 0) + (data.laugh_other || 0);
+    const gmCnt = data.good_morning_count || 0, gnCnt = data.good_night_count || 0;
+    const slides = [];
+    let chNo = 0;
+    const nextCh = () => `CHAPTER ${String(++chNo).padStart(2, '0')}`;
+
+    // 1. 封面（优先展示双方真实微信头像 + 支持 3 套 AI 版式变体 + 专属安全矢量意象插画）
+    const ch1 = (isGroup ? peerName : selfName)[0] || '✦', ch2 = (peerName || '♡')[0] || '♡';
+    const selfAv = (data.self_avatar && String(data.self_avatar).startsWith('data:image/')) ? data.self_avatar : '';
+    const peerAv = (data.peer_avatar && String(data.peer_avatar).startsWith('data:image/')) ? data.peer_avatar : '';
+    const renderCoverEmblem = (compact = false) => {
+      const hasAnyAv = isGroup ? !!peerAv : (!!selfAv || !!peerAv);
+      if (hasAnyAv) {
+        if (isGroup) {
+          return `<div class="cover-emblem${compact ? '" style="height:106px' : ''}"><div class="cover-ring"></div><div class="cover-ring r2"></div>
+            <div class="wx-av-ring av-single"><img class="wx-av-img" src="${peerAv}" alt="${esc(peerName)}"></div>
+          </div>`;
+        }
+        return `<div class="cover-emblem${compact ? '" style="height:106px' : ''}"><div class="cover-ring"></div><div class="cover-ring r2"></div>
+          <div class="avatar-pair">
+            <div class="wx-av-ring av-a">${selfAv ? `<img class="wx-av-img" src="${selfAv}" alt="${esc(selfName)}">` : `<div class="wx-av-fallback">${esc(ch1)}</div>`}</div>
+            <div class="wx-av-ring av-b">${peerAv ? `<img class="wx-av-img" src="${peerAv}" alt="${esc(peerName)}">` : `<div class="wx-av-fallback">${esc(ch2)}</div>`}</div>
+          </div>
+        </div>`;
+      }
+      return `<div class="cover-emblem${compact ? '" style="height:106px' : ''}"><div class="cover-ring"></div><div class="cover-ring r2"></div>
+        <div class="bubble-pair"><div class="chat-bub b1">${esc(ch1)}</div><div class="chat-bub b2">${esc(ch2)}</div></div>
+      </div>`;
+    };
+    const coverTitle = isGroup ? esc(peerName) : `${esc(selfName)} 与 ${esc(peerName)}`;
+    const coverTagline = esc((ai && ai.theme_tagline) || data.subtitle || '把这一年细碎的温柔，折成一封发着光的信。');
+    const coverLayout = layoutVar.cover || 'center_orb';
+    let coverHtml = '';
+    if (coverLayout === 'editorial_poster') {
+      coverHtml = `<div class="cover-editorial">
+        <span class="stamp anim d1">${esc(scopeLbl)} · 我们的时光画册</span>
+        <div class="editorial-rule anim d2"></div>
+        ${(selfAv || peerAv) ? `<div class="anim d2" style="display:flex;align-items:center;gap:12px">
+          <div class="avatar-pair" style="width:116px;height:66px;justify-content:flex-start">
+            ${!isGroup ? `<div class="wx-av-ring av-a" style="width:60px;height:60px;transform:none">${selfAv ? `<img class="wx-av-img" src="${selfAv}" alt="${esc(selfName)}">` : `<div class="wx-av-fallback" style="font-size:20px">${esc(ch1)}</div>`}</div>` : ''}
+            <div class="wx-av-ring av-b" style="width:60px;height:60px;transform:${isGroup ? 'none' : 'translateX(-14px)'}">${peerAv ? `<img class="wx-av-img" src="${peerAv}" alt="${esc(peerName)}">` : `<div class="wx-av-fallback" style="font-size:20px">${esc(ch2)}</div>`}</div>
+          </div>
+        </div>` : ''}
+        <h1 class="hero-title anim d2">${coverTitle}</h1>
+        ${ai && ai.theme_title ? `<div class="anim d3" style="font-family:var(--font-serif);font-size:17px;color:var(--accent);font-weight:700">「${esc(ai.theme_title)}」</div>` : ''}
+        <p class="sub-copy anim d3" style="max-width:320px">${coverTagline}</p>
+        ${sceneSvg ? `<div class="scene-art-wrap anim d4">${sceneSvg}</div>` : (!selfAv && !peerAv ? renderCoverEmblem(true) : '')}
+        <div class="badge-chip anim d5">✦ ${fmtDateCN(data.first_ts)} — ${fmtDateCN(data.last_ts)}</div>
+        <button class="cta-btn anim d6" id="start-story-btn" type="button" style="margin-top:4px">轻轻翻开这一年 →</button>
+      </div>`;
+    } else if (coverLayout === 'polaroid_hero') {
+      coverHtml = `<div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px">
+        <span class="stamp anim d1">${esc(scopeLbl)} · 我们的时光画册</span>
+        <div class="cover-polaroid-frame anim d2">
+          ${renderCoverEmblem(true)}
+          <h1 class="hero-title" style="font-size:24px">${coverTitle}</h1>
+          <p class="sub-copy" style="font-size:12.5px">${coverTagline}</p>
+          ${sceneSvg ? `<div class="scene-art-wrap">${sceneSvg}</div>` : ''}
+          <div class="badge-chip" style="font-size:10.5px">✦ ${fmtDateCN(data.first_ts)} — ${fmtDateCN(data.last_ts)}</div>
+        </div>
+        <button class="cta-btn anim d4" id="start-story-btn" type="button">轻轻翻开这一年 →</button>
+      </div>`;
+    } else {
+      coverHtml = `<div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px">
+        <span class="stamp anim d1">${esc(scopeLbl)} · 我们的时光画册</span>
+        <div class="anim d2">${renderCoverEmblem(false)}</div>
+        <h1 class="hero-title anim d3">${coverTitle}</h1>
+        <p class="sub-copy anim d4" style="max-width:300px">${coverTagline}</p>
+        ${sceneSvg ? `<div class="scene-art-wrap anim d4">${sceneSvg}</div>` : ''}
+        <div class="badge-chip anim d5">✦ ${fmtDateCN(data.first_ts)} — ${fmtDateCN(data.last_ts)}</div>
+        <button class="cta-btn anim d6" id="start-story-btn" type="button" style="margin-top:4px">轻轻翻开这一年 →</button>
+      </div>`;
+    }
+    slides.push({ mood: 'cover', toc: '启封画册', wm: '', html: coverHtml });
+
+    // 2. 写给来年的我们（手写体温暖长信）
+    if (ai && ai.editorial_letter) {
+      const paras = String(ai.editorial_letter).split(/\n+/).map(s => s.trim()).filter(Boolean);
+      const letterCls = layoutVar.letter === 'magazine_dropcap' ? 'letter-paper handwritten dropcap mem-scroll anim d2' : 'letter-paper handwritten mem-scroll anim d2';
+      slides.push({
+        mood: 'ai_letter', toc: `写给${nextYear}年`, wm: '信',
+        html: `<span class="eyebrow anim d1">LETTER · 写给来年的信</span>
+          <h2 class="hero-title anim d1">写给 <span class="hl-accent">${nextYear}</span> 年的我们</h2>
+          <div class="${letterCls}">
+            ${paras.map(p => `<p>${esc(p)}</p>`).join('')}
+            <div class="letter-sign">—— ${isGroup ? esc(peerName) : `${esc(selfName)} &amp; ${esc(peerName)}`}</div>
+          </div>`
+      });
+    }
+
+    // 3. 相伴的日夜
+    slides.push({
+      mood: 'time', toc: '相伴日夜', wm: '01',
+      html: `<span class="eyebrow anim d1">${nextCh()} · 相伴的日夜</span>
+        <h2 class="hero-title anim d1">不知不觉，我们一起写下了</h2>
+        <div class="anim d2"><span class="big-num" data-count="${data.total_messages || 0}">0</span><span style="font-size:17px;font-weight:700;margin-left:6px">句对话</span></div>
+        <p class="sub-copy anim d3">从 <strong>${fmtDateCN(data.first_ts)}</strong> 到 <strong>${fmtDateCN(data.last_ts)}</strong>，我们走过 <strong>${fmtNum(data.span_days)}</strong> 个日夜，共留下 <strong>${fmtWan(data.total_chars)}</strong> 字，仿佛一起写完了 <strong>${books}</strong> 本《小王子》。</p>
+        <div class="stat-grid anim d4">
+          <div class="stat-box"><div class="sv"><span data-count="${data.active_days || 0}">0</span><span class="sv-unit">天</span></div><div class="sl">有彼此陪伴的天数</div></div>
+          <div class="stat-box"><div class="sv">${Number(data.daily_avg_active || data.daily_avg || 0).toFixed(0)} 句</div><div class="sl">相聊日均絮语</div></div>
+        </div>
+        <div class="whisper-quote anim d5">${esc(whispers.time || (data.span_days >= 300 ? '山高水长，最难得的是日子一天天走过，对话框却一直留在手边。' : '时间不算太长，却已经攒下了足够温柔的好多瞬间。'))}</div>`
+    });
+
+    // 4. 日常的星河
+    if (data.daily_heatmap && Object.keys(data.daily_heatmap).length) {
+      slides.push({
+        mood: 'star', toc: '对话星河', wm: '02',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 日常的星河</span>
+          <h2 class="hero-title anim d1">有 <span class="hl-accent">${fmtNum(data.active_days)}</span> 个日子因我们亮起</h2>
+          <p class="sub-copy anim d2">最绵长的那段日子，我们连续 <strong>${fmtNum(data.longest_streak_days)}</strong> 天没有错过彼此${data.streak_range && data.streak_range !== '-' ? `（${esc(data.streak_range)}）` : ''}。</p>
+          <div class="glass-card anim d3">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between">
+              <span>我们的对话星图</span><span>相伴活跃度 ${fmtPct(data.active_rate)}%</span>
+            </div>
+            ${buildHeatmapHtml(data.daily_heatmap)}
+          </div>
+          <div class="whisper-quote anim d4">${esc(whispers.star || '平凡日子里的一声「在吗」，连起来就成了整片发着光的星河。')}</div>`
+      });
+    }
+
+    // 5. 四季流转
+    const seasons = (data.seasons || []).filter(x => x && x.count > 0);
+    if (seasons.length >= 2) {
+      const sMeta = { '春':{ico:'🌸',col:'#f472b6',desc:'春风渐暖'}, '夏':{ico:'🌊',col:'#38bdf8',desc:'蝉鸣仲夏'}, '秋':{ico:'🍂',col:'#fb923c',desc:'秋光温柔'}, '冬':{ico:'❄️',col:'#818cf8',desc:'冬夜围炉'} };
+      const maxS = Math.max(1, ...seasons.map(x => x.count));
+      const bestS = seasons.reduce((a, b) => (b.count > a.count ? b : a), seasons[0]);
+      slides.push({
+        mood: 'seasons', toc: '四季流转', wm: '03',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 四季流转的温度</span>
+          <h2 class="hero-title anim d1">我们把最热烈的故事，留在了<span class="hl-accent">${esc(bestS.name)}天</span></h2>
+          <div class="season-grid anim d2">
+            ${(data.seasons || []).map((s, idx) => {
+              const m = sMeta[s.name] || { ico:'✦', col:'var(--accent)', desc:'' };
+              const pct = s.count > 0 ? Math.max(8, Math.round((s.count / maxS) * 100)) : 0;
+              return `<div class="season-card" style="--sc:${m.col};transition-delay:${(0.12+idx*0.09).toFixed(2)}s">
+                <div class="season-top"><span class="season-name">${m.ico} ${esc(s.name)}季</span><span style="font-size:10.5px;color:var(--muted)">${m.desc}</span></div>
+                <div class="season-val">${s.count > 0 ? fmtNum(s.count) : '静待'}<span style="font-size:11px;font-weight:600;margin-left:3px">${s.count > 0 ? '句' : '相逢'}</span></div>
+                <div class="season-sub">${s.peak_month ? `最暖月 ${esc(s.peak_month)}` : '留给下个季节'}</div>
+                <div class="season-bar"><div class="season-fill" data-w="${pct}%"></div></div>
+                ${seasonNotes[s.name] ? `<div class="data-note-line">${esc(seasonNotes[s.name])}</div>` : ''}
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="whisper-quote anim d4">春夏秋冬缓缓翻页，好在每个换季的风里，我们都还在彼此身边。</div>`
+      });
+    }
+
+    // 6. 一周七天
+    const wkArr = data.weekday_counts || [];
+    if (wkArr.length === 7 && wkArr.some(v => v > 0)) {
+      const maxWk = Math.max(1, ...wkArr), bestIdx = wkArr.indexOf(maxWk);
+      slides.push({
+        mood: 'week', toc: '一周七天', wm: '04',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 一周七天的偏爱</span>
+          <h2 class="hero-title anim d1">每周里，我们最常在<span class="hl-accent">${wkNames[bestIdx]}</span>相聊</h2>
+          <div class="glass-card anim d2"><div class="wk-chart">
+            ${wkArr.map((v, i) => `<div class="wk-col">
+              <span class="wk-num">${v >= 1000 ? (v/1000).toFixed(1)+'k' : v}</span>
+              <div class="wk-track"><div class="wk-bar ${i === bestIdx ? 'peak' : ''}" data-h="${Math.max(8, Math.round((v/maxWk)*100))}%"></div></div>
+              <span class="wk-lbl">${wkNames[i].slice(1)}</span>
+            </div>`).join('')}
+          </div></div>
+          <div class="stat-grid anim d3">
+            <div class="stat-box"><div class="sv">${fmtNum(data.workday_count||0)} 句</div><div class="sl">工作日里的偷闲陪伴</div></div>
+            <div class="stat-box"><div class="sv">${fmtPct(data.weekend_ratio)}%</div><div class="sl">周末时光占比</div></div>
+          </div>`
+      });
+    }
+
+    // 7. 记忆的形状（彩色媒体墙）
+    const mediaCards = [
+      { cnt: imgCnt, unit:'张', lbl:'定格的风景与日常', ico:'📷', col:'#f472b6' },
+      { cnt: stickerCnt, unit:'个', lbl:'替我们说话的表情包', ico:'🧸', col:'#fbbf24' },
+      { cnt: callCnt, unit:'次', lbl:'穿过电波的通话陪伴', ico:'📞', col:'#34d399' },
+      { cnt: voiceCnt, unit:'段', lbl:'带着温度的语音消息', ico:'🎙', col:'#38bdf8' },
+      { cnt: videoCnt, unit:'条', lbl:'鲜活晃动的小视频', ico:'🎬', col:'#a78bfa' },
+      { cnt: linkCnt, unit:'篇', lbl:'想分享给彼此的文章', ico:'🔗', col:'#fb923c' },
+      { cnt: redCnt + transCnt, unit:'次', lbl:'藏着心意的红包转账', ico:'🧧', col:'#fb7185' },
+      { cnt: fileCnt, unit:'份', lbl:'认真传递的文件资料', ico:'📎', col:'#60a5fa' },
+    ].filter(x => x.cnt > 0).slice(0, 6);
+    if (mediaCards.length >= 2) {
+      slides.push({
+        mood: 'media', toc: '生活碎片', wm: '05',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 记忆的形状</span>
+          <h2 class="hero-title anim d1">文字之外，我们这样把生活递给对方</h2>
+          <div class="media-wall anim d2">
+            ${mediaCards.map((c, idx) => `<div class="media-card" style="--mc:${c.col};transition-delay:${(0.12+idx*0.07).toFixed(2)}s${(mediaCards.length % 2 === 1 && idx === mediaCards.length - 1) ? ';grid-column:1 / -1' : ''}">
+              <div class="media-ico">${c.ico}</div>
+              <div><div class="media-val">${fmtNum(c.cnt)}<span style="font-size:12px;font-weight:600;margin-left:2px">${c.unit}</span></div><div class="media-lbl">${c.lbl}</div></div>
+            </div>`).join('')}
+          </div>
+          <div class="whisper-quote anim d4">随手拍下的晚霞、来不及打字时按下的语音、总能接住梗的表情包——原来我们共享了这么多生活切片。</div>`
+      });
+    }
+
+    // 8. 对话形态环形图 + 生活化分享去处清单
+    const tcEntries = Object.entries(data.type_counts || {}).filter(([k, v]) => v > 0 && k !== '系统消息' && k !== '系统提醒').sort((a, b) => b[1] - a[1]);
+    if (tcEntries.length >= 2) {
+      const topTypes = tcEntries.slice(0, 5).map(([name, count]) => ({ name, count }));
+      const restSum = tcEntries.slice(5).reduce((s, [, c]) => s + c, 0);
+      if (restSum > 0) topTypes.push({ name: '其他类型', count: restSum });
+      const tcTotal = topTypes.reduce((s, x) => s + x.count, 0);
+      const places = resolveSharePlaces();
+      slides.push({
+        mood: 'types', toc: '对话形态', wm: '06',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 聊天的样子</span>
+          <h2 class="hero-title anim d1">不同的表达，装着同样的牵挂</h2>
+          <div class="glass-card anim d2">${buildTypeDonutSvg(topTypes, tcTotal)}</div>
+          ${places.length ? `<div class="anim d3"><div style="font-size:11px;color:var(--muted);margin-bottom:6px">平时最常顺手分享给彼此的小去处</div>
+            <div class="place-list">${places.map(p => `<div class="place-row"><span class="place-ico">${esc(p.icon)}</span><span class="place-name">${esc(p.label)}</span><span class="place-cnt">${fmtNum(p.count)} 次</span></div>`).join('')}</div></div>` : ''}`
+      });
+    }
+
+    // 8B. 文字深度与长度偏好（完整覆盖 类型 Tab 文字深度分析 + 分位数 + 长度分布）
+    const td = data.text_depth || {};
+    if (td.text_count >= 5) {
+      const h25 = Array.isArray(td.len_hist_25) ? td.len_hist_25 : [];
+      const bkts = Array.isArray(td.len_buckets) ? td.len_buckets : [];
+      slides.push({
+        mood: 'types', toc: '文字深度', wm: '字',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 文字深度与表达习惯</span>
+          <h2 class="hero-title anim d1">平均每句 <span class="hl-accent">${td.avg_len}</span> 字，最长写过 ${fmtNum(td.longest_len)} 字</h2>
+          <div class="mini-grid-4 anim d2">
+            <div class="mini-card"><div class="mt"><span>文字消息总数</span><span>中位 ${td.median_len} 字</span></div><div class="mv">${fmtNum(td.text_count)} 条</div><div class="ms">分位数 P25:${td.p25} · P50:${td.p50} · P75:${td.p75} · P90:${td.p90}</div></div>
+            <div class="mini-card"><div class="mt"><span>短消息 (≤5字)</span><span>媒体 ${td.media_richness}%</span></div><div class="mv">${td.short_ratio}% <small style="font-size:11px;font-weight:600;color:var(--muted)">(${fmtNum(td.short_count)}条)</small></div><div class="ms">小作文 (≥30字) 共 ${fmtNum(td.essay_count)} 条</div></div>
+          </div>
+          <div class="stat-grid anim d3">
+            <div class="glass-card" style="padding:10px 11px"><div style="font-size:10.5px;color:var(--muted);margin-bottom:4px">短消息逐字分布 (1–25字)</div>${buildMiniHistSvg(h25, [[0,'1'],[12,'13'],[24,'25']], 'var(--accent)')}</div>
+            <div class="glass-card" style="padding:10px 11px"><div style="font-size:10.5px;color:var(--muted);margin-bottom:4px">字数区间分布</div>${buildMiniHistSvg(bkts.map(x => x[1]), [[0,'1-5'],[3,'16-20'],[7,'100+']], 'var(--accent2)')}</div>
+          </div>`
+      });
+    }
+
+    // 8C. 聊天历程与一年一页（完整覆盖 历程 Tab：跨越月数 / 最热闹月份 / 最长一次畅聊 / 最长一次沉默起止与破冰者 / 一年一页）
+    const jx = data.journey_ext || {};
+    if (jx.active_months >= 1) {
+      const fmtChatDur = mins => mins >= 60 ? `${Math.floor(mins / 60)} 小时 ${mins % 60} 分钟` : `${mins} 分钟`;
+      const silH = Number(jx.longest_silence_hours || data.longest_silence_hours || 0);
+      const fmtSilDur = h => h >= 24 ? `${Math.floor(h / 24)} 天 ${Math.round(h % 24)} 小时` : `${h.toFixed(1)} 小时`;
+      const ys = Array.isArray(jx.yearly_summary) ? jx.yearly_summary : [];
+      const maxYCnt = Math.max(1, ...ys.map(y => Number(y.count || 0)));
+      slides.push({
+        mood: 'seasons', toc: '聊天历程', wm: '历',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 聊天历程与一年一页</span>
+          <h2 class="hero-title anim d1">走过 <span class="hl-accent">${jx.span_months}</span> 个月，${jx.active_months}/${jx.span_months} 个月都在彼此日常里</h2>
+          <div class="mini-grid-4 anim d2">
+            <div class="mini-card"><div class="mt"><span>✨ 最热闹的月份</span></div><div class="mv">${esc(jx.busiest_month || '-')}</div><div class="ms">${fmtNum(jx.busiest_month_count)} 条 · 活跃 ${jx.busiest_month_days} 天</div></div>
+            <div class="mini-card"><div class="mt"><span>💬 最长一次畅聊</span></div><div class="mv">${jx.longest_chat_minutes ? fmtChatDur(jx.longest_chat_minutes) : '-'}</div><div class="ms">${esc(jx.longest_chat_date || '')} · 共 ${fmtNum(jx.longest_chat_count)} 条</div></div>
+            <div class="mini-card"><div class="mt"><span>🌙 最长一次沉默</span></div><div class="mv">${silH > 0 ? fmtSilDur(silH) : '几乎不断联'}</div><div class="ms">${jx.silence_start_date ? `${esc(jx.silence_start_date.slice(5))}–${esc(jx.silence_end_date.slice(5))}` : ''}${jx.silence_breaker ? ` · ${esc(jx.silence_breaker)}再次开口` : ''}</div></div>
+            <div class="mini-card"><div class="mt"><span>🚩 起止刻度</span></div><div class="mv" style="font-size:13px">${fmtDateCN(data.first_ts)}</div><div class="ms">一路走至 ${fmtDateCN(data.last_ts)}</div></div>
+          </div>
+          ${ys.length ? `<div class="anim d3" style="display:flex;flex-direction:column;gap:6px">
+            ${ys.map(y => `<div class="year-row">
+              <div class="year-top"><strong>${y.year} 年</strong><span style="font-size:10.5px;color:var(--muted)">${fmtNum(y.count)} 条 · ${y.active_days} 活跃日 · 高峰 ${esc(y.peak_month)}</span></div>
+              <div class="year-bar"><div class="year-fill" style="width:${Math.max(8, Math.round(y.count / maxYCnt * 100))}%"></div></div>
+            </div>`).join('')}
+          </div>` : ''}`
+      });
+    }
+
+    // 9. 最炽热的一天 + 平滑贝塞尔月度曲线 + AI 高光日故事回填
+    slides.push({
+      mood: 'peak', toc: '月度温度', wm: '07',
+      html: `<span class="eyebrow anim d1">${nextCh()} · 聊到忘我的一天</span>
+        <h2 class="hero-title anim d1">还记得 <span class="hl-accent">${esc(data.busiest_day || '-')}</span> 吗？</h2>
+        <div class="anim d2"><span class="big-num" data-count="${data.busiest_day_count || 0}">0</span><span style="font-size:16px;font-weight:700;margin-left:6px">句 / 单日最热络</span></div>
+        <p class="sub-copy anim d3">${esc(dataStories.busiest_day_story || '那天屏幕亮了又暗，话却像怎么也说不完，时光在彼此的回应里悄悄变慢。')}</p>
+        ${Object.keys(data.monthly_counts || {}).length ? `<div class="glass-card anim d4">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">我们的月度聊天温度曲线</div>
+          ${buildMonthlySvg(data.monthly_counts)}
+        </div>` : ''}`
+    });
+
+    // 10. 最难忘的五天（回填每一天到底发生了什么）
+    const topDays = (data.top_days || []).slice(0, 5);
+    if (topDays.length >= 3) {
+      const maxD = Math.max(1, ...topDays.map(x => x.count || 0));
+      const silHours = Number(data.longest_silence_hours || 0);
+      slides.push({
+        mood: 'topdays', toc: '最暖五天', wm: '08',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 记忆里的热络时刻</span>
+          <h2 class="hero-title anim d1">这一年我们聊得最畅快的 5 天</h2>
+          <div class="glass-card anim d2">
+            ${topDays.map((d, idx) => `<div class="topday-item">
+              <div class="rank-row" style="margin:0">
+                <span style="width:20px;font-weight:800;color:var(--accent)">#${idx+1}</span>
+                <span class="rank-name" style="width:116px">${esc(d.date)} <small style="opacity:.6">${weekdayLabel(d.date)}</small></span>
+                <div class="rank-bar"><div class="rank-fill" data-w="${Math.max(12, Math.round((d.count / maxD)*100))}%"></div></div>
+                <span class="rank-val">${fmtNum(d.count)}句</span>
+              </div>
+              ${topDayNotes[d.date] ? `<div class="topday-note">· ${esc(topDayNotes[d.date])}</div>` : ''}
+            </div>`).join('')}
+          </div>
+          ${silHours >= 24 ? `<div class="whisper-quote anim d3">就算偶尔各自忙碌、隔了 <strong>${Math.round(silHours / 24)}</strong> 天没说话，再次开口依然像从未走远。</div>` : '<div class="whisper-quote anim d3">几乎从未长时间断联，我们把陪伴织进了日常的每一格。</div>'}`
+      });
+    }
+
+    // 11. 24H 陪伴节律（北京时间精准对齐 + Top3 活跃时段 + 平滑双人作息面积曲线）
+    const tx = data.time_ext || {};
+    const topHoursStr = Array.isArray(tx.top_hours) && tx.top_hours.length ? tx.top_hours.join(' > ') : '';
+    const hasDualHourly = !isGroup && (data.hourly_self || []).length === 24 && (data.hourly_other || []).length === 24 && data.sent_count > 0 && data.received_count > 0;
+    slides.push({
+      mood: 'clock', toc: '陪伴节律', wm: String(data.busiest_hour ?? 22).padStart(2,'0'),
+      html: `<span class="eyebrow anim d1">${nextCh()} · 24 小时陪伴节律</span>
+        <h2 class="hero-title anim d1"><span class="hl-accent">${String(data.busiest_hour ?? 22).padStart(2,'0')}:00</span>，是我们最容易相遇的整点</h2>
+        ${topHoursStr ? `<div class="anim d1" style="font-size:11px;color:var(--muted)">最活跃三整点（北京时间）：<strong style="color:var(--text)">${esc(topHoursStr)}</strong></div>` : ''}
+        <div class="anim d2">${buildClockSvg(data.hourly_counts)}</div>
+        ${hasDualHourly ? `<div class="glass-card anim d3" style="padding:10px 13px">
+          ${buildDualHourlySvg(data.hourly_self, data.hourly_other, selfName, peerName)}
+        </div>` : `<div class="whisper-quote anim d3">${esc(whispers.clock || '无论白天奔波还是夜深人静，总有一个熟悉的整点属于我们。')}</div>`}`
+    });
+
+    // 11B. 7×24 时间热力规律矩阵（完整覆盖 时间 Tab 7×24 热力矩阵）
+    if (Array.isArray(tx.weekday_hour_matrix) && tx.weekday_hour_matrix.length === 7) {
+      slides.push({
+        mood: 'week', toc: '7×24热力图', wm: '律',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 7×24 时间热力图</span>
+          <h2 class="hero-title anim d1">每周 168 小时里的陪伴坐标</h2>
+          <div class="glass-card anim d2" style="padding:12px 11px">
+            <div style="font-size:10.5px;color:var(--muted);margin-bottom:7px;display:flex;justify-content:space-between"><span>周一至周日 · 北京时间 0–23 时</span><span>颜色越深越热络</span></div>
+            ${build7x24MatrixHtml(tx.weekday_hour_matrix)}
+          </div>
+          <div class="stat-grid anim d3">
+            <div class="stat-box"><div class="sv">${fmtNum(data.active_days)} / ${fmtNum(data.span_days)} 天</div><div class="sl">有彼此消息的日子 · 活跃率 ${fmtPct(data.active_rate)}%</div></div>
+            <div class="stat-box"><div class="sv">${Number(data.daily_avg_active || data.daily_avg || 0).toFixed(0)} 条/天</div><div class="sl">日均絮语 · 周末占比 ${fmtPct(data.weekend_ratio)}%</div></div>
+          </div>`
+      });
+    }
+
+    // 12. 晨光与晚安
+    const totP = Math.max(1, (data.morning_count||0)+(data.afternoon_count||0)+(data.evening_count||0)+(data.late_night_count||0));
+    const pM = Math.round(((data.morning_count||0)/totP)*100), pA = Math.round(((data.afternoon_count||0)/totP)*100),
+          pE = Math.round(((data.evening_count||0)/totP)*100), pN = Math.max(0, 100 - pM - pA - pE);
+    slides.push({
+      mood: 'greet', toc: '晨光晚安', wm: '10',
+      html: `<span class="eyebrow anim d1">${nextCh()} · 晨光与晚安</span>
+        <h2 class="hero-title anim d1">${(gmCnt + gnCnt) >= 4 ? '把一天的开始与结束，都轻轻交给了彼此' : '从清晨微光到星夜长明'}</h2>
+        ${(gmCnt + gnCnt) >= 4 ? `<div class="stat-grid anim d2">
+          <div class="stat-box"><div class="sv" style="color:#fbbf24"><span data-count="${gmCnt}">0</span><span class="sv-unit">次</span></div><div class="sl">🌅 轻轻道过的早安</div></div>
+          <div class="stat-box"><div class="sv" style="color:var(--accent2)"><span data-count="${gnCnt}">0</span><span class="sv-unit">次</span></div><div class="sl">🌙 温柔说过的晚安</div></div>
+        </div>` : ''}
+        <div class="period-grid anim d3">
+          <div class="period-pill"><div class="pi">🌅</div><div class="pv">${pM}%</div><div class="pl">清晨</div></div>
+          <div class="period-pill"><div class="pi">☀️</div><div class="pv">${pA}%</div><div class="pl">午后</div></div>
+          <div class="period-pill"><div class="pi">🌆</div><div class="pv">${pE}%</div><div class="pl">傍晚</div></div>
+          <div class="period-pill"><div class="pi">🌙</div><div class="pv">${pN}%</div><div class="pl">深夜</div></div>
+        </div>
+        <div class="stat-grid anim d4">
+          ${data.earliest_morn_time ? `<div class="stat-box"><div class="sv">${esc(data.earliest_morn_time)}</div><div class="sl">最早晨间问候 (${esc(data.earliest_morn_date.slice(5))})</div></div>` : `<div class="stat-box"><div class="sv">${fmtNum(data.morning_count||0)} 句</div><div class="sl">清晨醒来时的问候</div></div>`}
+          ${data.latest_night_time ? `<div class="stat-box"><div class="sv">${esc(data.latest_night_time)}</div><div class="sl">最晚未眠陪伴 (${esc(data.latest_night_date.slice(5))})</div></div>` : `<div class="stat-box"><div class="sv">${fmtNum(data.late_night_count||0)} 句</div><div class="sl">深夜静谧里的陪伴</div></div>`}
+        </div>
+        ${dataStories.latest_night_note ? `<div class="whisper-quote anim d5">🌙 ${esc(dataStories.latest_night_note)}</div>` : ''}`
+    });
+
+    // 13. 双向奔赴 / 群聊冒泡榜
+    if (!isGroup && (data.sent_count || 0) + (data.received_count || 0) > 0) {
+      const tot = Math.max(1, (data.sent_count||0)+(data.received_count||0));
+      const pSelf = Math.round(((data.sent_count||0)/tot)*100), pOther = 100 - pSelf;
+      slides.push({
+        mood: 'bond', toc: '双向奔赴', wm: '11',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 双向奔赴的回响</span>
+          <h2 class="hero-title anim d1">${data.sync_score ? `我们的同频默契 <span class="hl-accent">${data.sync_score}</span> 分` : '每一句都有温柔回响'}</h2>
+          <div class="glass-card anim d2">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700">
+              <span style="color:var(--self-col)">${esc(selfName)} ${pSelf}%</span>
+              <span style="color:var(--other-col)">${esc(peerName)} ${pOther}%</span>
+            </div>
+            <div class="ratio-track"><div class="ratio-a" data-w="${pSelf}%"></div><div class="ratio-b" data-w="${pOther}%"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)">
+              <span>${fmtNum(data.sent_count)} 句 · 均长 ${Number(data.avg_len_self||0).toFixed(1)} 字</span>
+              <span>${fmtNum(data.received_count)} 句 · 均长 ${Number(data.avg_len_other||0).toFixed(1)} 字</span>
+            </div>
+          </div>
+          <div class="stat-grid anim d3">
+            <div class="stat-box"><div class="sv">${fmtDur(data.median_reply_seconds ?? data.avg_reply_seconds)}</div><div class="sl">通常回应时长</div></div>
+            ${fmtPct(data.fast_reply_rate) > 0
+              ? `<div class="stat-box"><div class="sv">${fmtPct(data.fast_reply_rate)}%</div><div class="sl">1 分钟内轻快秒回</div></div>`
+              : `<div class="stat-box"><div class="sv">${fmtNum((data.initiator_self||0)+(data.initiator_other||0))} 次</div><div class="sl">主动敲响对话框</div></div>`}
+          </div>
+          <div class="whisper-quote anim d4">对话从来不是一个人的独白，而是隔着屏幕也能稳稳接住彼此的温柔。</div>`
+      });
+    } else if (isGroup && (data.top_senders || []).length) {
+      const senders = data.top_senders.slice(0, 6), maxS = Math.max(1, ...senders.map(x => x.count || 0));
+      slides.push({
+        mood: 'bond', toc: '群聊冒泡榜', wm: '11',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 热闹的相遇</span>
+          <h2 class="hero-title anim d1">最爱冒泡的是 <span class="hl-accent">${esc(senders[0].name)}</span></h2>
+          <div class="glass-card anim d2">
+            ${senders.map((s, idx) => `<div class="rank-row">
+              <span style="width:20px;font-weight:800;color:var(--accent)">#${idx+1}</span>
+              <span class="rank-name">${esc(s.name)}</span>
+              <div class="rank-bar"><div class="rank-fill" data-w="${Math.max(8, Math.round((s.count / maxS)*100))}%"></div></div>
+              <span class="rank-val">${fmtNum(s.count)}</span>
+            </div>`).join('')}
+          </div>
+          <div class="whisper-quote anim d3">热闹从不孤单，每一句恰到好处的接梗，都让这个小世界鲜活起来。</div>`
+      });
+    }
+
+    // 13B. 关系 Tab 全量指标（总对话次数 / 主动性趋势曲线 / 话题终结者 / 破冰达人 / 各自回复速度 / 锲而不舍）
+    const rx = data.relation_ext || {};
+    if (!isGroup && rx.total_conversations >= 3) {
+      const moreInitWho = rx.conv_init_self >= rx.conv_init_other ? selfName : peerName;
+      const moreInitPct = rx.conv_init_self >= rx.conv_init_other ? rx.conv_init_self_pct : (100 - rx.conv_init_self_pct);
+      slides.push({
+        mood: 'bond', toc: '关系主动性', wm: '缘',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 谁更爱先开口</span>
+          <h2 class="hero-title anim d1">共开启 <span class="hl-accent">${fmtNum(rx.total_conversations)}</span> 次对话，${moreInitPct}% 由${esc(moreInitWho)}发起</h2>
+          ${(rx.monthly_trajectory || []).length >= 2 ? `<div class="glass-card anim d2" style="padding:10px 12px">
+            <div style="font-size:10.5px;color:var(--muted);margin-bottom:2px;display:flex;justify-content:space-between"><span>${esc(selfName)} 月度主动发起占比趋势</span><span>${esc(selfName)} ${fmtNum(rx.conv_init_self)} vs ${esc(peerName)} ${fmtNum(rx.conv_init_other)}</span></div>
+            ${buildInitTrendSvg(rx.monthly_trajectory, selfName)}
+          </div>` : ''}
+          <div class="mini-grid-4 anim d3">
+            <div class="mini-card"><div class="mt"><span>🖐 话题终结者</span><span>最后一句</span></div><div class="pk-pair"><span class="pa">${fmtNum(rx.ender_self)}</span><span class="pb">${fmtNum(rx.ender_other)}</span></div><div class="ms">${esc(selfName)} vs ${esc(peerName)}</div></div>
+            <div class="mini-card"><div class="mt"><span>🔥 破冰达人</span><span>>24h后开口</span></div><div class="pk-pair"><span class="pa">${fmtNum(rx.icebreaker_self)} 次</span><span class="pb">${fmtNum(rx.icebreaker_other)} 次</span></div><div class="ms">主动打破沉默</div></div>
+            <div class="mini-card"><div class="mt"><span>⏱ 各自回复速度</span><span>平均</span></div><div class="pk-pair"><span class="pa">${fmtDur(rx.avg_reply_self)}</span><span class="pb">${fmtDur(rx.avg_reply_other)}</span></div><div class="ms">${esc(selfName)} vs ${esc(peerName)}</div></div>
+            <div class="mini-card"><div class="mt"><span>🔁 锲而不舍</span><span>5分内追发</span></div><div class="pk-pair"><span class="pa">${fmtNum(rx.followup_self)}</span><span class="pb">${fmtNum(rx.followup_other)}</span></div><div class="ms">对方未回再发一句</div></div>
+          </div>`
+      });
+    }
+
+    // 13C. 关系 Tab · 月度互动轨迹（柱状图 + 互动高峰 / 重新开口最多 / 回复最快 3 个关键月份）
+    if (!isGroup && Array.isArray(rx.monthly_trajectory) && rx.monthly_trajectory.length >= 2) {
+      slides.push({
+        mood: 'reply', toc: '互动轨迹', wm: '迹',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 月度互动轨迹</span>
+          <h2 class="hero-title anim d1">每个月，我们认真聊过多少轮</h2>
+          <div class="glass-card anim d2" style="padding:11px 12px">
+            <div style="font-size:10.5px;color:var(--muted);margin-bottom:4px">月度对话轮次趋势</div>
+            ${buildTrajBarSvg(rx.monthly_trajectory)}
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px" class="anim d3">
+            <div class="mini-card"><div class="mt"><span>📊 互动高峰</span></div><div class="mv" style="font-size:13px">${esc((rx.peak_conv_month && rx.peak_conv_month.ym) || '-')}</div><div class="ms">${rx.peak_conv_month ? `共 ${rx.peak_conv_month.convs} 次对话` : '-'}</div></div>
+            <div class="mini-card"><div class="mt"><span>🔥 重新开口</span></div><div class="mv" style="font-size:13px">${esc((rx.peak_reopen_month && rx.peak_reopen_month.ym) || '-')}</div><div class="ms">${rx.peak_reopen_month ? `破冰 ${rx.peak_reopen_month.reopens} 次` : '-'}</div></div>
+            <div class="mini-card"><div class="mt"><span>⚡ 回复最快</span></div><div class="mv" style="font-size:13px">${esc((rx.fastest_reply_month && rx.fastest_reply_month.ym) || '-')}</div><div class="ms">${rx.fastest_reply_month ? `均 ${fmtDur(rx.fastest_reply_month.avg_reply_sec)}` : '-'}</div></div>
+          </div>`
+      });
+    }
+
+    // 14. 我们的小偏好 / 群友小荣誉
+    if (!isGroup && (data.sent_count > 0 || data.received_count > 0)) {
+      const mkDuet = (title, a, b, unit) => {
+        const s = Math.max(1, a + b), pa = Math.round((a / s) * 100), pb = 100 - pa;
+        return `<div class="duet-row">
+          <div class="duet-head"><span>${title}</span><span style="color:var(--muted);font-weight:600">${pa}% : ${pb}%</span></div>
+          <div class="ratio-track" style="height:8px;margin:4px 0"><div class="ratio-a" data-w="${pa}%"></div><div class="ratio-b" data-w="${pb}%"></div></div>
+          <div class="duet-nums"><span style="color:var(--self-col)">${esc(selfName)} ${fmtNum(a)}${unit}</span><span style="color:var(--other-col)">${esc(peerName)} ${fmtNum(b)}${unit}</span></div>
+        </div>`;
+      };
+      const rows = [
+        mkDuet('💌 主动敲响对话框', data.initiator_self || 0, data.initiator_other || 0, '次'),
+        mkDuet('✍️ 累计写下的字数', data.sent_chars || 0, data.received_chars || 0, '字'),
+      ];
+      if (totalLaugh > 0) rows.push(mkDuet('😄 一起笑出声的次数', data.laugh_self || 0, data.laugh_other || 0, '次'));
+      const burstRange = (data.max_burst_start && data.max_burst_end)
+        ? `${esc(data.max_burst_date)} ${esc(data.max_burst_start)}~${esc(data.max_burst_end)}${data.max_burst_minutes ? `（约 ${data.max_burst_minutes} 分钟）` : ''}`
+        : esc(data.max_burst_date);
+      slides.push({
+        mood: 'duet', toc: '双人默契', wm: '12',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 我们的小偏好</span>
+          <h2 class="hero-title anim d1">每次对话里，各自独特的温柔</h2>
+          <div class="anim d2" style="display:flex;flex-direction:column;gap:9px">${rows.join('')}</div>
+          ${(data.max_burst_count || 0) >= 4 ? `<div class="whisper-quote anim d3">单次连续发言纪录：<strong>${esc(data.max_burst_who)}</strong> 曾在 ${burstRange} 连续发出 <strong>${data.max_burst_count}</strong> 条消息${dataStories.max_burst_note ? `——${esc(dataStories.max_burst_note)}` : '。'}</div>` : ''}`
+      });
+    } else if (isGroup && (data.member_profiles || []).length >= 2) {
+      const mp = data.member_profiles;
+      const nightKing = [...mp].sort((a,b) => (b.night_count||0) - (a.night_count||0))[0];
+      const writerKing = [...mp].filter(x => x.count >= 10).sort((a,b) => (b.avg_len||0) - (a.avg_len||0))[0] || mp[0];
+      const streakKing = [...mp].sort((a,b) => (b.streak_days||0) - (a.streak_days||0))[0];
+      slides.push({
+        mood: 'duet', toc: '群友荣誉', wm: '12',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 群聊年度小荣誉</span>
+          <h2 class="hero-title anim d1">谢谢每个让这里热闹起来的人</h2>
+          <div class="stat-grid anim d2">
+            <div class="stat-box"><div class="sv" style="font-size:16px">👑 ${esc(mp[0].name)}</div><div class="sl">气氛担当 · ${fmtNum(mp[0].count)} 句</div></div>
+            <div class="stat-box"><div class="sv" style="font-size:16px">🌙 ${esc(nightKing.name)}</div><div class="sl">深夜守望 · ${fmtNum(nightKing.night_count)} 句</div></div>
+            <div class="stat-box"><div class="sv" style="font-size:16px">✍️ ${esc(writerKing.name)}</div><div class="sl">认真表达 · 均长 ${Number(writerKing.avg_len||0).toFixed(1)} 字</div></div>
+            <div class="stat-box"><div class="sv" style="font-size:16px">🔥 ${esc(streakKing.name)}</div><div class="sl">最长常驻 · 连聊 ${streakKing.streak_days} 天</div></div>
+          </div>`
+      });
+    }
+
+    // 15. 回应的温度（私聊）
+    const rb = data.reply_buckets || {};
+    const rbOrder = [['<1分钟','#fb7185'],['1-5分钟','#fb923c'],['5-30分钟','#fbbf24'],['30-180分钟','#38bdf8'],['>3小时','#a78bfa']];
+    const rbTotal = rbOrder.reduce((s, [k]) => s + Number(rb[k] || 0), 0);
+    if (!isGroup && rbTotal >= 5) {
+      slides.push({
+        mood: 'reply', toc: '回应速度', wm: '13',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 回应的温度</span>
+          <h2 class="hero-title anim d1">每一声消息提示音，都没有落空</h2>
+          <div class="glass-card anim d2">
+            ${rbOrder.map(([k, col]) => {
+              const cnt = Number(rb[k] || 0), pct = Math.round((cnt / rbTotal) * 100);
+              return `<div class="rank-row" style="margin:9px 0">
+                <span style="width:74px;white-space:nowrap;font-weight:700;font-size:11.5px">${k}</span>
+                <div class="rank-bar"><div class="rank-fill" data-w="${Math.max(pct ? 5 : 0, pct)}%" style="background:${col}"></div></div>
+                <span class="rank-val" style="width:40px">${pct}%</span>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="stat-grid anim d3">
+            <div class="stat-box"><div class="sv">${fmtDur(data.median_reply_seconds)}</div><div class="sl">中位回应时长</div></div>
+            <div class="stat-box"><div class="sv">${fmtDur(data.avg_reply_seconds)}</div><div class="sl">平均回应时长</div></div>
+          </div>
+          <div class="whisper-quote anim d4">有时候秒回，有时候忙完才慢慢回——只要看到你的消息，心里就踏实。</div>`
+      });
+    }
+
+    // 16. 珍藏的小瞬间（里程碑时间轴）
+    const msList = (data.milestones || []).filter(m => m && m.count && m.date).slice(-4);
+    const hasLongMsg = (data.longest_message_chars || 0) >= 35;
+    if (totalLaugh >= 5 || hasLongMsg || msList.length >= 2) {
+      const hBoxes = [];
+      if (totalLaugh >= 5) hBoxes.push(`<div class="stat-box"><div class="sv" data-count="${totalLaugh}">0</div><div class="sl">一起“哈哈哈”大笑的瞬间</div></div>`);
+      if (hasLongMsg) hBoxes.push(`<div class="stat-box"><div class="sv">${fmtNum(data.longest_message_chars)} 字</div><div class="sl">${esc(data.longest_message_date||'')} 写下的最长心意</div></div>`);
+      slides.push({
+        mood: 'moments', toc: '时光里程碑', wm: '14',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 时光里程碑</span>
+          <h2 class="hero-title anim d1">那些把平凡日子照亮的刻度</h2>
+          ${hBoxes.length ? `<div class="stat-grid anim d2">${hBoxes.slice(0,2).join('')}</div>` : ''}
+          ${msList.length ? `<div class="ms-timeline anim d3">
+            ${msList.map((m, idx) => {
+              const msFallbacks = { '1': '故事轻轻开始的那天', '100': '第一百次屏幕亮起', '500': '对话渐渐成了习惯', '1000': '第一千句心照不宣', '5000': '默契越聊越深的一天', '10000': '跨过第一万句陪伴', '20000': '两万句里的朝夕日常', '50000': '五万句织成的四季', '100000': '十万句的细水长流' };
+              const mn = milestoneNotes[String(m.count)] || msFallbacks[String(m.count)] || '又走过一段珍贵的陪伴';
+              return `<div class="ms-row" style="transition-delay:${(0.16+idx*0.09).toFixed(2)}s">
+                <span class="ms-dot"></span>
+                <div style="flex:1;min-width:0">
+                  <div style="display:flex;align-items:center;gap:8px"><span class="ms-num">第 ${fmtNum(m.count)} 句</span><span class="ms-date">${esc(m.date)}</span></div>
+                  <div class="ms-sub">${esc(mn)}</div>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>` : ''}`
+      });
+    }
+
+    // 17. 年度关键词云 + 话题画像（完整覆盖 话题 Tab：分析消息数 / 不同词汇数 / 词汇丰富度 / 聊天风格 / 表达风格 / 共同话题）
+    const sharedWords = (!data.hide_words && data.shared_words) ? data.shared_words.slice(0, 10) : [];
+    const topWords = (!data.hide_words && data.top_words) ? data.top_words.slice(0, 18) : [];
+    const topx = data.topic_ext || {};
+    if (topWords.length) {
+      const maxW = Math.max(1, ...topWords.map(x => x.count || 1));
+      const sharedSet = new Set(sharedWords.map(x => x.word));
+      const wCols = ['var(--accent)','var(--accent2)','var(--accent3)','var(--accent4)','var(--text)'];
+      slides.push({
+        mood: 'words', toc: '年度词云', wm: '15',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 念念不忘的词</span>
+          <h2 class="hero-title anim d1">我们最常提起的，是「<span class="hl-accent">${esc(topWords[0].word)}</span>」</h2>
+          ${topx.unique_words ? `<div class="mini-grid-4 anim d1">
+            <div class="mini-card"><div class="mt"><span>词汇丰富度</span><span>${topx.vocab_richness_pct}%</span></div><div class="mv">${fmtNum(topx.unique_words)} 个不同词</div><div class="ms">共分析 ${fmtNum(topx.analyzed_text_count)} 条文字</div></div>
+            <div class="mini-card"><div class="mt"><span>聊天与表达风格</span></div><div class="mv" style="font-size:13.5px">${esc(topx.chat_style)} · ${esc(topx.expr_style)}</div><div class="ms">${esc(topx.chat_style_desc)}</div></div>
+          </div>` : ''}
+          <div class="glass-card anim d2"><div class="word-cloud">
+            ${topWords.map((w, idx) => {
+              const sz = (12 + (w.count / maxW) * 8.5).toFixed(1), isSh = sharedSet.has(w.word);
+              return `<span class="w-bubble ${isSh ? 'shared' : ''}" style="font-size:${sz}px;color:${wCols[idx%wCols.length]};animation-delay:${(idx*0.22).toFixed(2)}s">${isSh ? '✦ ' : ''}${esc(w.word)}</span>`;
+            }).join('')}
+          </div></div>
+          <div class="whisper-quote anim d3">${sharedWords.length ? `带 ✦ 的是我们彼此都会高频说出口的 ${sharedWords.length} 个共同话题词，像不知不觉养成的默契。` : '这些反复出现的词，拼出了我们这一年的生活画卷。'}</div>`
+      });
+    }
+
+    // 18. 各自关注
+    const wSelf = (!data.hide_words && data.top_words_self) ? data.top_words_self.slice(0, 6) : [];
+    const wOther = (!data.hide_words && data.top_words_other) ? data.top_words_other.slice(0, 6) : [];
+    if (!isGroup && wSelf.length >= 2 && wOther.length >= 2) {
+      slides.push({
+        mood: 'wordspair', toc: '各自关注', wm: '16',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 你的世界与我的世界</span>
+          <h2 class="hero-title anim d1">我们各自心里，最常念叨的小事</h2>
+          <div class="stat-grid anim d2">
+            <div class="glass-card" style="padding:12px 13px">
+              <div style="font-size:11.5px;font-weight:700;color:var(--self-col);margin-bottom:8px">${esc(selfName)} 最常提起</div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                ${wSelf.map((w,i)=>`<div style="display:flex;justify-content:space-between;font-size:12.5px"><span><small style="opacity:.45;margin-right:4px">#${i+1}</small><strong>${esc(w.word)}</strong></span><span style="font-size:11px;color:var(--muted)">×${fmtNum(w.count)}</span></div>`).join('')}
+              </div>
+            </div>
+            <div class="glass-card" style="padding:12px 13px">
+              <div style="font-size:11.5px;font-weight:700;color:var(--other-col);margin-bottom:8px">${esc(peerName)} 最常提起</div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                ${wOther.map((w,i)=>`<div style="display:flex;justify-content:space-between;font-size:12.5px"><span><small style="opacity:.45;margin-right:4px">#${i+1}</small><strong>${esc(w.word)}</strong></span><span style="font-size:11px;color:var(--muted)">×${fmtNum(w.count)}</span></div>`).join('')}
+              </div>
+            </div>
+          </div>`
+      });
+    }
+
+    // 19. 口头禅与微信小表情（补齐共同口头禅计数与高亮标记）
+    const emos = (data.top_emojis || []).slice(0, 6);
+    const cpSelf = (!data.hide_catchphrases && data.catchphrases_self) ? data.catchphrases_self.slice(0, 5) : [];
+    const cpOther = (!data.hide_catchphrases && data.catchphrases_other) ? data.catchphrases_other.slice(0, 5) : [];
+    const cpAll = (!data.hide_catchphrases && data.catchphrases_all) ? data.catchphrases_all.slice(0, 5) : [];
+    const lx = data.lang_ext || {};
+    const showDualCp = !isGroup && cpSelf.length > 0 && cpOther.length > 0;
+    const showSingleCp = !showDualCp && cpAll.length > 0;
+    if (emos.length || showDualCp || showSingleCp) {
+      slides.push({
+        mood: 'catch', toc: '口头禅表情', wm: '17',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 熟悉的口头禅${lx.shared_catchphrases_count ? ` · ${lx.shared_catchphrases_count} 个共同暗号` : ''}</span>
+          <h2 class="hero-title anim d1">一眼就能认出，是我们说的话</h2>
+          ${showDualCp ? `<div class="stat-grid anim d2">
+            <div class="glass-card" style="padding:10px 11px"><div style="font-size:11px;font-weight:700;color:var(--self-col);margin-bottom:5px">${esc(selfName)} 爱说</div>
+              ${cpSelf.map((c,i)=>`<div style="font-size:11.5px;font-weight:700;margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="opacity:.45;margin-right:3px">#${i+1}</span>${renderRich(c.text)} <span style="font-size:10px;opacity:.55">×${c.count}</span>${c.shared ? '<span class="cp-shared-tag">共同</span>' : ''}</div>`).join('')}
+            </div>
+            <div class="glass-card" style="padding:10px 11px"><div style="font-size:11px;font-weight:700;color:var(--other-col);margin-bottom:5px">${esc(peerName)} 爱说</div>
+              ${cpOther.map((c,i)=>`<div style="font-size:11.5px;font-weight:700;margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="opacity:.45;margin-right:3px">#${i+1}</span>${renderRich(c.text)} <span style="font-size:10px;opacity:.55">×${c.count}</span>${c.shared ? '<span class="cp-shared-tag">共同</span>' : ''}</div>`).join('')}
+            </div>
+          </div>` : ''}
+          ${showSingleCp ? `<div class="glass-card anim d2" style="padding:11px 13px">
+            <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px">${isGroup ? '群里最常冒出的高频暗号' : '最常脱口而出的几句话'}</div>
+            ${cpAll.map((c,i)=>`<div style="font-size:12.5px;font-weight:700;margin:5px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="opacity:.45;margin-right:5px">#${i+1}</span>${renderRich(c.text)} <span style="font-size:11px;opacity:.55">×${c.count}</span></div>`).join('')}
+          </div>` : ''}
+          ${emos.length ? `<div class="anim d3"><div style="font-size:11px;color:var(--muted);margin-bottom:7px">最能代表此刻心情的微信小表情</div>
+            <div class="emo-grid">${emos.map((e, idx) => {
+              const sp = getSprite(e.name);
+              return `<div class="emo-tile" style="transition-delay:${(0.18+idx*0.06).toFixed(2)}s">${sp ? `<img src="${sp}" alt="${esc(e.emoji)}">` : `<span style="font-size:24px">${esc(e.emoji)}</span>`}<span class="ec">×${fmtNum(e.count)}</span><span class="en">${esc(e.name||e.emoji)}</span></div>`;
+            }).join('')}</div></div>` : ''}`
+      });
+    }
+
+    // 20. 表达气质雷达
+    const modals = (data.top_modals || []).slice(0, 5);
+    const hasSelfPos = data.pos_self && Object.values(data.pos_self).some(v => Number(v) > 0);
+    const hasOtherPos = data.pos_other && Object.values(data.pos_other).some(v => Number(v) > 0);
+    const posPrimary = (!isGroup && hasSelfPos) ? data.pos_self : (data.pos_all || data.pos_other || data.pos_self);
+    const posSecondary = (!isGroup && hasSelfPos && hasOtherPos) ? data.pos_other : null;
+    if (posPrimary && Object.values(posPrimary).some(v => Number(v) > 0)) {
+      slides.push({
+        mood: 'persona', toc: '表达气质', wm: '18',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 说话时的样子</span>
+          <h2 class="hero-title anim d1">字里行间藏着的温柔语气</h2>
+          <div class="glass-card anim d2">${buildRadarSvg(posPrimary, posSecondary, (!isGroup && hasSelfPos) ? selfName : peerName, peerName)}</div>
+          <div class="anim d3" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">
+            ${modals.map(m => `<span class="badge-chip">「${esc(m.word)}」 ×${fmtNum(m.count)}</span>`).join('')}
+          </div>
+          ${persona.punct_style ? `<div class="whisper-quote anim d4">聊熟之后说话都带着自己的小语气：<strong>${esc(persona.punct_style)}</strong>，隔着屏幕也能听出声音。</div>` : ''}`
+      });
+    }
+
+    // 20B. 语言偏好 Tab 双方完整画像（词汇深度 / 聊天气质 / 双方语气词 PK / 双方标点性格双环图）
+    if (!isGroup && ((lx.modals_self || []).length || (lx.punct_dist_self || []).length)) {
+      const mSelf = (lx.modals_self || []).slice(0, 5), mOther = (lx.modals_other || []).slice(0, 5);
+      const maxMS = Math.max(1, ...mSelf.map(x => x.count)), maxMO = Math.max(1, ...mOther.map(x => x.count));
+      slides.push({
+        mood: 'persona', toc: '语气与标点', wm: '韵',
+        html: `<span class="eyebrow anim d1">${nextCh()} · 双方语气与标点性格</span>
+          <h2 class="hero-title anim d1">连尾音和标点，都有各自的印记</h2>
+          <div class="glass-card anim d1" style="padding:10px 13px;display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px"><span style="color:var(--muted)">词汇深度（不重复词）</span><span><strong style="color:var(--self-col)">${esc(selfName)} ${lx.vocab_depth_self}%</strong> <span style="opacity:.45;margin:0 4px">vs</span> <strong style="color:var(--other-col)">${esc(peerName)} ${lx.vocab_depth_other}%</strong></span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px"><span style="color:var(--muted)">聊天气质（词性画像）</span><span><strong style="color:var(--self-col)">${esc(lx.style_self)}</strong> <span style="opacity:.45;margin:0 4px">vs</span> <strong style="color:var(--other-col)">${esc(lx.style_other)}</strong></span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px"><span style="color:var(--muted)">标点性格（停顿习惯）</span><span><strong style="color:var(--self-col)">${esc(lx.punct_label_self)}</strong> <span style="opacity:.45;margin:0 4px">vs</span> <strong style="color:var(--other-col)">${esc(lx.punct_label_other)}</strong></span></div>
+          </div>
+          <div class="stat-grid anim d2">
+            <div class="glass-card" style="padding:10px 11px">
+              <div style="font-size:10.5px;font-weight:700;color:var(--self-col);display:flex;justify-content:space-between;margin-bottom:4px"><span>${esc(selfName)} 语气词</span><span style="opacity:.7">${esc(lx.modals_style_self)}</span></div>
+              ${mSelf.map(m => `<div class="modal-bar-row"><span class="mw">${esc(m.word)}</span><div class="mtk"><div class="mfl" style="width:${Math.max(10, Math.round(m.count / maxMS * 100))}%;background:var(--self-col)"></div></div><span class="mc">${fmtNum(m.count)}</span></div>`).join('')}
+            </div>
+            <div class="glass-card" style="padding:10px 11px">
+              <div style="font-size:10.5px;font-weight:700;color:var(--other-col);display:flex;justify-content:space-between;margin-bottom:4px"><span>${esc(peerName)} 语气词</span><span style="opacity:.7">${esc(lx.modals_style_other)}</span></div>
+              ${mOther.map(m => `<div class="modal-bar-row"><span class="mw">${esc(m.word)}</span><div class="mtk"><div class="mfl" style="width:${Math.max(10, Math.round(m.count / maxMO * 100))}%;background:var(--other-col)"></div></div><span class="mc">${fmtNum(m.count)}</span></div>`).join('')}
+            </div>
+          </div>
+          <div class="stat-grid anim d3">
+            <div class="glass-card" style="padding:9px 8px">${buildMiniDonutSvg(lx.punct_dist_self, selfName)}</div>
+            <div class="glass-card" style="padding:9px 8px">${buildMiniDonutSvg(lx.punct_dist_other, peerName)}</div>
+          </div>`
+      });
+    }
+
+    // 深度记忆篇章：特别的话（纯粹原话，零副文案，署名稳稳在右侧）
+    if (ai && Array.isArray(ai.special_quotes) && ai.special_quotes.length) {
+      const qLayout = layoutVar.quotes || 'polaroid_stack';
+      let qListHtml = '';
+      if (qLayout === 'chat_bubbles') {
+        qListHtml = ai.special_quotes.map(q => {
+          const isSelfQ = q.speaker === selfName || q.speaker === '我';
+          return `<div class="quote-bubble-row ${isSelfQ ? 'is-self' : 'is-other'}">
+            <div class="quote-bubble-meta">${q.date ? `${esc(q.date)} · ` : ''}${esc(q.speaker || '')}</div>
+            <div class="quote-bubble">${renderRich(q.quote)}</div>
+          </div>`;
+        }).join('');
+      } else if (qLayout === 'literary_cards') {
+        qListHtml = ai.special_quotes.map(q => `<div class="quote-literary">
+          <div class="quote-txt">“${renderRich(q.quote)}”</div>
+          <div class="quote-meta"><span class="q-date">${esc(q.date || '')}</span><span class="q-author">—— ${esc(q.speaker || '')}</span></div>
+        </div>`).join('');
+      } else {
+        qListHtml = ai.special_quotes.map(q => `<div class="quote-polaroid">
+          <span class="quote-mark">”</span>
+          <div class="quote-txt">“${renderRich(q.quote)}”</div>
+          <div class="quote-meta"><span class="q-date">${esc(q.date || '')}</span><span class="q-author">—— ${esc(q.speaker || '')}</span></div>
+        </div>`).join('');
+      }
+      slides.push({
+        mood: 'ai_quotes', toc: '特别的话', wm: '语',
+        html: `<span class="eyebrow anim d1">MEMORY · 特别的话</span>
+          <h2 class="hero-title anim d1">那些记在心里的温柔话</h2>
+          <div class="mem-scroll anim d2" style="gap:11px">${qListHtml}</div>`
+      });
+    }
+
+    // 深度记忆篇章：心动的瞬间
+    if (ai && Array.isArray(ai.special_moments) && ai.special_moments.length) {
+      slides.push({
+        mood: 'ai_moments', toc: '心动瞬间', wm: '瞬',
+        html: `<span class="eyebrow anim d1">MEMORY · 难忘的瞬间</span>
+          <h2 class="hero-title anim d1">想悄悄留住的几个瞬间</h2>
+          <div class="mem-scroll anim d2">
+            ${ai.special_moments.map(mo => `<div class="story-card">
+              <div class="story-head"><span class="story-title">✦ ${esc(mo.title)}</span><span class="story-tag">${esc(mo.date || mo.vibe)}</span></div>
+              <div class="story-body">${esc(mo.scene)}</div>
+            </div>`).join('')}
+          </div>`
+      });
+    }
+
+    // 深度记忆篇章：我们走过的路
+    if (ai && ai.relationship_evolution && Array.isArray(ai.relationship_evolution.phases) && ai.relationship_evolution.phases.length) {
+      slides.push({
+        mood: 'ai_evo', toc: '走过的路', wm: '路',
+        html: `<span class="eyebrow anim d1">MEMORY · 一路走来</span>
+          <h2 class="hero-title anim d1">我们是这样慢慢走近的</h2>
+          ${ai.relationship_evolution.summary ? `<div class="whisper-quote anim d2">${esc(ai.relationship_evolution.summary)}</div>` : ''}
+          <div class="mem-scroll anim d3">
+            ${ai.relationship_evolution.phases.map((ph, idx) => {
+              let descTxt = String(ph.desc || '');
+              let quoteTxt = String(ph.quote || ph.highlightQuote || '').trim();
+              if (!quoteTxt && descTxt.includes('----')) {
+                const parts = descTxt.split(/\s*----\s*/);
+                descTxt = (parts[0] || '').trim();
+                quoteTxt = parts.slice(1).join(' ').trim();
+              }
+              return `<div class="story-card">
+              <div class="story-head"><span class="story-title">${esc(ph.period)}</span><span class="story-tag">0${idx+1}</span></div>
+              <div class="story-body">${esc(descTxt)}</div>
+              ${quoteTxt ? `<div class="story-quote"><span class="story-quote-mark">“</span>${renderRich(quoteTxt)}<span class="story-quote-mark">”</span></div>` : ''}
+            </div>`;
+            }).join('')}
+          </div>`
+      });
+    }
+
+    // 深度记忆篇章：写给来年的小约定（真诚丰满正文，告别 AI 腔标题与干瘪空卡）
+    if (ai && Array.isArray(ai.deep_insights) && ai.deep_insights.length) {
+      slides.push({
+        mood: 'ai_problem', toc: `${nextYear}小约定`, wm: '约',
+        html: `<span class="eyebrow anim d1">PROMISE · 给 ${nextYear} 年的小约定</span>
+          <h2 class="hero-title anim d1">来年，我们这样慢慢走</h2>
+          <div class="mem-scroll anim d2">
+            ${ai.deep_insights.map((ins, idx) => {
+              const storyTxt = (ins.story || [ins.evidence, ins.root_cause, ins.gentle_advice].filter(Boolean).join(' ')).trim();
+              return `<div class="promise-card">
+                <div class="promise-head"><span class="promise-num">0${idx+1}</span><div class="promise-title">${esc(ins.title)}</div></div>
+                ${storyTxt ? `<div class="promise-body">${esc(storyTxt)}</div>` : ''}
+              </div>`;
+            }).join('')}
+          </div>`
+      });
+    }
+
+    // 互动彩蛋 1：「只有我们懂」默契小问答
+    const quizList = (ai && Array.isArray(ai.memory_quiz)) ? ai.memory_quiz.filter(q => q && q.question && Array.isArray(q.options) && q.options.length >= 2) : [];
+    if (quizList.length) {
+      slides.push({
+        mood: 'ai_quiz', toc: '默契小问答', wm: '问',
+        html: `<span class="eyebrow anim d1">QUIZ · 只有我们懂的默契</span>
+          <h2 class="hero-title anim d1">这些小事，你还记得吗？</h2>
+          <div class="quiz-progress anim d2" id="quiz-progress"></div>
+          <div class="quiz-card anim d3" id="quiz-stage"></div>`
+      });
+    }
+
+    // 互动彩蛋 2：点击拆封隐藏信封（手写体温暖呈现）
+    const envData = (ai && ai.secret_envelope && ai.secret_envelope.body) ? ai.secret_envelope : null;
+    if (envData) {
+      const envParas = String(envData.body).split(/\n+/).map(s => s.trim()).filter(Boolean);
+      slides.push({
+        mood: 'ai_envelope', toc: '隐藏彩蛋信', wm: '✉',
+        html: `<span class="eyebrow anim d1">SECRET · 藏在末尾的一封信</span>
+          <h2 class="hero-title anim d1">${esc(envData.title || '留给翻到这里的你')}</h2>
+          <div class="env-stage anim d2">
+            <div class="env-box" id="secret-env-box">
+              <div class="env-shell">
+                <div class="env-flap"></div>
+                <div class="env-seal">✦</div>
+                <div style="font-family:var(--font-serif);font-size:15px;font-weight:700;position:relative;z-index:2">轻轻点一下火漆印章拆封</div>
+                <div style="font-size:11.5px;color:var(--muted);position:relative;z-index:2">里面藏着最后想对你说的话</div>
+              </div>
+              <div class="env-letter">
+                <div class="letter-paper handwritten mem-scroll" style="max-height:46vh">
+                  ${envParas.map(p => `<p>${esc(p)}</p>`).join('')}
+                  ${envData.sign ? `<div class="letter-sign">—— ${esc(envData.sign)}</div>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>`
+      });
+    }
+
+    // 终章：年度纪念明信片
+    const relationBadge = (ai && ai.theme_title) || persona.badge || (
+      isGroup ? '人间烟火小世界'
+      : (data.sync_score >= 85 ? '灵魂同频 · 念念有回响'
+      : (data.late_night_ratio >= 20 ? '星夜长明 · 深夜心事港湾'
+      : (data.longest_streak_days >= 60 ? '细水长流 · 朝夕相伴' : '温柔同行 · 岁岁相逢')))
+    );
+    slides.push({
+      mood: 'finale', toc: '纪念明信片', wm: '✦',
+      html: `<span class="eyebrow anim d1">FINALE · 年度纪念明信片</span>
+        <div class="summary-card anim d2">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;gap:8px">
+            <span class="stamp">${esc(scopeLbl)}</span>
+            <span style="font-size:11px;color:var(--muted)">${fmtDateCN(data.first_ts)} — ${fmtDateCN(data.last_ts)}</span>
+          </div>
+          <div style="font-family:var(--font-serif);font-size:22px;font-weight:800;margin-bottom:4px">${isGroup ? esc(peerName) : `${esc(selfName)} 与 ${esc(peerName)}`}</div>
+          <div style="font-size:13px;color:var(--accent);font-weight:700;margin-bottom:12px">✦ ${esc(relationBadge)}</div>
+          <div class="stat-grid" style="margin-bottom:11px">
+            <div class="stat-box"><div class="sv">${fmtNum(data.total_messages)}</div><div class="sl">句温暖对话</div></div>
+            <div class="stat-box"><div class="sv">${fmtWan(data.total_chars)}</div><div class="sl">字时光笔迹</div></div>
+            <div class="stat-box"><div class="sv">${fmtNum(data.longest_streak_days)} 天</div><div class="sl">最长连续陪伴</div></div>
+            <div class="stat-box"><div class="sv sv-date">${esc(String(data.busiest_day || '-').replace(/-/g, '.'))}</div><div class="sl">聊得最热络那天</div></div>
+          </div>
+          <div style="font-size:12px;line-height:1.65;color:var(--muted)">${esc(whispers.finale || '愿往后岁岁年年，手机一亮，依然是我们熟悉的名字。')}</div>
+        </div>
+        <div class="anim d3" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:4px">
+          <button class="cta-btn" id="save-poster-btn" type="button">✦ 珍藏高清纪念明信片</button>
+          <button class="cta-btn ghost" id="replay-btn" type="button">↺ 重温一遍</button>
+        </div>`
+    });
+
+    SLIDES = slides;
+    document.getElementById('slides-wrap').innerHTML = slides.map((s, i) =>
+      `<section class="slide" data-idx="${i}" data-mood="${s.mood}">${s.wm ? `<div class="slide-wm">${esc(s.wm)}</div>` : ''}<div class="slide-inner">${s.html}</div></section>`
+    ).join('');
+    const bars = document.getElementById('progress-bars');
+    bars.innerHTML = slides.map((_, i) => `<div class="pbar" data-idx="${i}"><i></i></div>`).join('');
+    bars.querySelectorAll('.pbar').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); goSlide(Number(b.dataset.idx)); }));
+
+    const tocGrid = document.getElementById('toc-grid');
+    tocGrid.innerHTML = slides.map((s, i) => `<button type="button" class="toc-item" data-idx="${i}"><span class="toc-num">${String(i+1).padStart(2,'0')}</span><span>${esc(s.toc || '')}</span></button>`).join('');
+    tocGrid.querySelectorAll('.toc-item').forEach(btn => btn.addEventListener('click', () => { tocDrawer.classList.remove('open'); goSlide(Number(btn.dataset.idx)); }));
+
+    document.getElementById('loading-screen').hidden = true;
+    document.getElementById('lock-screen').hidden = true;
+    document.getElementById('error-screen').hidden = true;
+    document.getElementById('top-hud').hidden = false;
+    document.getElementById('bottom-cue').hidden = false;
+    document.getElementById('desk-nav').hidden = false;
+
+    const startBtn = document.getElementById('start-story-btn');
+    if (startBtn) startBtn.addEventListener('click', e => { e.stopPropagation(); if (!bgmOn) setBgm(true); spawnBurst(0.5, 0.62); goSlide(1); });
+    const replayBtn = document.getElementById('replay-btn');
+    if (replayBtn) replayBtn.addEventListener('click', e => { e.stopPropagation(); goSlide(0); });
+    const posterBtn = document.getElementById('save-poster-btn');
+    if (posterBtn) posterBtn.addEventListener('click', e => { e.stopPropagation(); generatePosterPng(relationBadge, scopeLbl, whispers.finale); });
+
+    // 绑定「只有我们懂」互动默契小问答
+    if (quizList.length) {
+      let qIdx = 0, qScore = 0, qAnswered = false;
+      const renderQuizStep = () => {
+        const progEl = document.getElementById('quiz-progress');
+        const stageEl = document.getElementById('quiz-stage');
+        if (!progEl || !stageEl) return;
+        progEl.innerHTML = quizList.map((_, i) => `<span class="quiz-dot ${i < qIdx ? 'done' : (i === qIdx ? 'active' : '')}"></span>`).join('') +
+          `<span style="font-size:11px;color:var(--muted);margin-left:auto">${Math.min(qIdx + 1, quizList.length)} / ${quizList.length}</span>`;
+        if (qIdx >= quizList.length) {
+          const msg = qScore === quizList.length ? '满分默契！原来那些细碎瞬间，我们都稳稳记在心里。' : `答对了 ${qScore} / ${quizList.length} 题，每一个记起或忘记的小事，都是我们走过的证明。`;
+          stageEl.innerHTML = `<div style="text-align:center;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:10px">
+            <div style="font-size:36px">🎉</div>
+            <div class="quiz-q">${esc(msg)}</div>
+            <div class="row" style="display:flex;gap:8px;margin-top:4px">
+              <button type="button" class="cta-btn ghost" id="quiz-retry-btn" style="padding:8px 16px;font-size:12.5px">再玩一次</button>
+              <button type="button" class="cta-btn" id="quiz-next-slide-btn" style="padding:8px 18px;font-size:12.5px">继续翻页 →</button>
+            </div>
+          </div>`;
+          stageEl.querySelector('#quiz-retry-btn').addEventListener('click', e => { e.stopPropagation(); qIdx = 0; qScore = 0; qAnswered = false; renderQuizStep(); });
+          stageEl.querySelector('#quiz-next-slide-btn').addEventListener('click', e => { e.stopPropagation(); goSlide(curIdx + 1); });
+          return;
+        }
+        const cur = quizList[qIdx];
+        qAnswered = false;
+        stageEl.innerHTML = `
+          ${cur.date ? `<span style="font-size:11px;color:var(--accent);font-weight:700">✦ ${esc(cur.date)}</span>` : ''}
+          <div class="quiz-q">${esc(cur.question)}</div>
+          <div class="quiz-opts">
+            ${cur.options.map((op, oi) => `<button type="button" class="quiz-opt" data-oi="${oi}"><span class="qo-tag">${String.fromCharCode(65 + oi)}</span><span>${esc(op)}</span></button>`).join('')}
+          </div>
+          <div class="quiz-reveal" id="quiz-reveal" hidden></div>
+          <div class="quiz-foot" id="quiz-foot" hidden>
+            <span style="font-size:11.5px;color:var(--muted)" id="quiz-judge"></span>
+            <button type="button" class="cta-btn" id="quiz-next-btn" style="padding:8px 18px;font-size:12.5px">${qIdx === quizList.length - 1 ? '查看默契成绩 ✦' : '下一题 →'}</button>
+          </div>`;
+        stageEl.querySelectorAll('.quiz-opt').forEach(btn => btn.addEventListener('click', e => {
+          e.stopPropagation();
+          if (qAnswered) return;
+          qAnswered = true;
+          const picked = Number(btn.dataset.oi);
+          const right = Number(cur.answer_index || 0);
+          stageEl.querySelectorAll('.quiz-opt').forEach(b => {
+            const idx = Number(b.dataset.oi);
+            if (idx === right) b.classList.add('correct');
+            else if (idx === picked) b.classList.add('wrong');
+          });
+          const rev = stageEl.querySelector('#quiz-reveal');
+          const judge = stageEl.querySelector('#quiz-judge');
+          if (picked === right) {
+            qScore++;
+            judge.textContent = '✨ 一秒答对！';
+            spawnBurst(0.5, 0.45); spawnBurst(0.32, 0.55); spawnBurst(0.68, 0.55);
+          } else {
+            judge.textContent = '🤍 答案揭晓啦';
+            spawnBurst(0.5, 0.5);
+          }
+          rev.textContent = cur.reveal_note || `正确答案是 ${String.fromCharCode(65 + right)}：${cur.options[right]}`;
+          rev.hidden = false;
+          stageEl.querySelector('#quiz-foot').hidden = false;
+        }));
+        stageEl.querySelector('#quiz-next-btn').addEventListener('click', e => {
+          e.stopPropagation();
+          qIdx++;
+          renderQuizStep();
+        });
+      };
+      renderQuizStep();
+    }
+
+    // 绑定「点击拆封隐藏信封」交互
+    const envBox = document.getElementById('secret-env-box');
+    if (envBox) {
+      envBox.addEventListener('click', e => {
+        e.stopPropagation();
+        if (envBox.classList.contains('opened')) return;
+        envBox.classList.add('opened');
+        spawnBurst(0.5, 0.42); spawnBurst(0.3, 0.52); spawnBurst(0.7, 0.52);
+        playChime();
+      });
+    }
+
+    goSlide(0);
+  }
+
+  function animateSlideWidgets(slideEl) {
+    slideEl.querySelectorAll('[data-count]').forEach(el => {
+      const target = Number(el.dataset.count || 0), t0 = performance.now(), dur = 920;
+      function step(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        el.textContent = fmtNum(Math.round(target * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+    slideEl.querySelectorAll('.rank-fill[data-w], .ratio-a[data-w], .ratio-b[data-w], .season-fill[data-w]').forEach(el => {
+      el.style.width = '0%';
+      requestAnimationFrame(() => requestAnimationFrame(() => { el.style.width = el.dataset.w; }));
+    });
+    slideEl.querySelectorAll('.wk-bar[data-h]').forEach((el, idx) => {
+      el.style.height = '0%';
+      el.style.transitionDelay = `${(0.12 + idx * 0.06).toFixed(2)}s`;
+      requestAnimationFrame(() => requestAnimationFrame(() => { el.style.height = el.dataset.h; }));
+    });
+  }
+
+  // ==================== 全屏自适应排版引擎（标题绝不换行、整页绝不截断/触底） ====================
+  function fitSlideLayout(slideEl) {
+    if (!slideEl) return;
+    const inner = slideEl.querySelector('.slide-inner');
+    const stg = document.getElementById('stage');
+    if (!inner || !stg) return;
+
+    inner.style.transform = '';
+    const stageW = stg.clientWidth || 390;
+    const stageH = stg.clientHeight || 844;
+    const availW = Math.max(220, inner.clientWidth || (stageW - 44));
+    const availH = Math.max(320, stageH - 144);
+
+    // 1. 每一页大标题单行自适应缩放：绝不换行、绝不截断
+    inner.querySelectorAll('.hero-title').forEach(h => {
+      h.style.fontSize = '';
+      const basePx = parseFloat(getComputedStyle(h).fontSize) || 24;
+      const needW = h.scrollWidth;
+      if (needW > availW) {
+        const nextPx = Math.max(13, Math.floor(basePx * (availW / needW) * 0.96 * 10) / 10);
+        h.style.fontSize = `${nextPx}px`;
+      }
+    });
+
+    // 2. 动态收紧可滚动区高度，避免顶出安全区
+    const scrollBox = inner.querySelector('.mem-scroll');
+    if (scrollBox) {
+      scrollBox.style.maxHeight = '';
+      const otherH = Math.max(80, inner.scrollHeight - scrollBox.offsetHeight);
+      const targetMax = Math.max(180, Math.min(availH - otherH - 6, stageH * 0.56));
+      scrollBox.style.maxHeight = `${Math.floor(targetMax)}px`;
+    }
+
+    // 3. 整页等比微缩兜底：任何矮屏/窄屏下所有卡片完整呈现，永不裁切、永不压底部提示
+    const curH = inner.scrollHeight;
+    if (curH > availH) {
+      const s = Math.max(0.72, Math.min(1, (availH / curH) * 0.985));
+      inner.style.transform = `scale(${s.toFixed(4)})`;
+    }
+  }
+
+  window.addEventListener('resize', () => {
+    const activeSlide = document.querySelector('.slide.active');
+    if (activeSlide) fitSlideLayout(activeSlide);
+  });
+
+  function goSlide(idx) {
+    if (!SLIDES.length) return;
+    const prev = curIdx;
+    curIdx = Math.max(0, Math.min(SLIDES.length - 1, idx));
+    document.documentElement.dataset.mood = SLIDES[curIdx].mood || 'cover';
+    document.querySelectorAll('.slide').forEach((el, i) => {
+      el.classList.toggle('active', i === curIdx);
+      el.classList.toggle('prev', i < curIdx);
+      if (i === curIdx) {
+        animateSlideWidgets(el);
+        fitSlideLayout(el);
+      }
+    });
+    document.querySelectorAll('.pbar').forEach((el, i) => {
+      el.classList.toggle('done', i < curIdx);
+      el.classList.toggle('active', i === curIdx);
+    });
+    document.querySelectorAll('.toc-item').forEach((el, i) => el.classList.toggle('active', i === curIdx));
+    document.getElementById('hud-frame').textContent = `${String(curIdx + 1).padStart(2, '0')} / ${String(SLIDES.length).padStart(2, '0')}`;
+    document.getElementById('bottom-cue').hidden = curIdx === SLIDES.length - 1;
+    if (prev !== curIdx) { playChime(); spawnBurst(0.5, 0.45); }
+  }
+
+  let wheelLock = 0, touchY = 0, touchInScroll = null;
+  const stage = document.getElementById('stage');
+  stage.addEventListener('wheel', e => {
+    if (!SLIDES.length || tocDrawer.classList.contains('open') || styleDrawer.classList.contains('open')) return;
+    const sc = e.target.closest && e.target.closest('.mem-scroll');
+    if (sc && sc.scrollHeight > sc.clientHeight + 2) {
+      const atTop = sc.scrollTop <= 1, atBot = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2;
+      if ((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atBot)) return;
+    }
+    const now = Date.now();
+    if (now - wheelLock < 460 || Math.abs(e.deltaY) < 18) return;
+    wheelLock = now;
+    if (e.deltaY > 0) goSlide(curIdx + 1); else goSlide(curIdx - 1);
+  }, { passive: true });
+  stage.addEventListener('touchstart', e => {
+    touchY = e.touches[0]?.clientY || 0;
+    touchInScroll = e.target.closest && e.target.closest('.mem-scroll');
+  }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (!SLIDES.length || tocDrawer.classList.contains('open') || styleDrawer.classList.contains('open')) return;
+    const dy = touchY - (e.changedTouches[0]?.clientY || 0);
+    if (touchInScroll && touchInScroll.scrollHeight > touchInScroll.clientHeight + 2) {
+      const atTop = touchInScroll.scrollTop <= 1, atBot = touchInScroll.scrollTop + touchInScroll.clientHeight >= touchInScroll.scrollHeight - 2;
+      if ((dy > 0 && !atBot) || (dy < 0 && !atTop)) return;
+    }
+    if (Math.abs(dy) > 38) { if (dy > 0) goSlide(curIdx + 1); else goSlide(curIdx - 1); }
+  }, { passive: true });
+  document.getElementById('bottom-cue').addEventListener('click', () => goSlide(curIdx + 1));
+  document.getElementById('desk-prev').addEventListener('click', () => goSlide(curIdx - 1));
+  document.getElementById('desk-next').addEventListener('click', () => goSlide(curIdx + 1));
+  document.addEventListener('keydown', e => {
+    if (!SLIDES.length) return;
+    if (e.key === 'Escape') { tocDrawer.classList.remove('open'); styleDrawer.classList.remove('open'); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') goSlide(curIdx + 1);
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') goSlide(curIdx - 1);
+  });
+
+  // ==================== 艺术杂志与纪念票根级超清 PNG 明信片渲染（1080×1680，含双人微信头像） ====================
+  async function generatePosterPng(badge, scopeLbl, finaleWhisper) {
+    if (!REPORT) return;
+    const loadImg = uri => new Promise(res => {
+      if (!uri || !String(uri).startsWith('data:image/')) { res(null); return; }
+      const img = new Image();
+      img.onload = () => res(img);
+      img.onerror = () => res(null);
+      img.src = uri;
+    });
+    const [imgSelf, imgPeer] = await Promise.all([loadImg(REPORT.self_avatar), loadImg(REPORT.peer_avatar)]);
+    const st = getComputedStyle(document.documentElement);
+    const isLight = document.documentElement.dataset.theme === 'film';
+    const bgA = st.getPropertyValue('--bg-a').trim() || (isLight ? '#faf4e9' : '#0b0d20');
+    const bgB = st.getPropertyValue('--bg-b').trim() || (isLight ? '#f3e7d5' : '#1b1432');
+    const bgC = st.getPropertyValue('--bg-c').trim() || (isLight ? '#ead9c6' : '#25152a');
+    const accent = st.getPropertyValue('--accent').trim() || (isLight ? '#c24e42' : '#fb7185');
+    const accent2 = st.getPropertyValue('--accent2').trim() || (isLight ? '#2d7a72' : '#a78bfa');
+    const accent3 = st.getPropertyValue('--accent3').trim() || (isLight ? '#d28932' : '#38bdf8');
+    const txtMain = isLight ? '#281f18' : '#f8fafc';
+    const txtSub = isLight ? 'rgba(68,52,38,0.72)' : 'rgba(226,232,240,0.74)';
+    const txtSoft = isLight ? 'rgba(92,74,58,0.48)' : 'rgba(226,232,240,0.44)';
+    const paperBg = isLight ? 'rgba(255,253,248,0.78)' : 'rgba(255,255,255,0.065)';
+    const lineCol = isLight ? 'rgba(134,104,76,0.24)' : 'rgba(255,255,255,0.16)';
+
+    const W = 1080, H = 1680, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+
+    const hexToRgba = (hex, a) => {
+      const m = String(hex).trim().match(/^#([0-9a-f]{6})$/i);
+      if (!m) return `rgba(251,113,133,${a})`;
+      const n = parseInt(m[1], 16);
+      return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+    };
+    const drawWrapped = (text, x, y, maxW, lineH, maxLines = 3) => {
+      let line = '', cy = y, count = 0;
+      for (const ch of String(text || '')) {
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxW && line) {
+          ctx.fillText(line, x, cy);
+          line = ch; cy += lineH; count++;
+          if (count >= maxLines - 1) break;
+        } else { line = test; }
+      }
+      if (line) ctx.fillText(line, x, cy);
+      return cy + lineH;
+    };
+
+    // 1. 多层氛围渐变 + 水彩/极光晕染光斑
+    const g = ctx.createLinearGradient(0, 0, W * 0.85, H);
+    g.addColorStop(0, bgA); g.addColorStop(0.52, bgB); g.addColorStop(1, bgC);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    const drawGlow = (cx, cy, r, col, alpha) => {
+      const rg = ctx.createRadialGradient(cx, cy, 10, cx, cy, r);
+      rg.addColorStop(0, hexToRgba(col, alpha));
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    };
+    drawGlow(180, 220, 420, accent, isLight ? 0.16 : 0.28);
+    drawGlow(920, 480, 400, accent2, isLight ? 0.14 : 0.24);
+    drawGlow(520, 1460, 480, accent3, isLight ? 0.12 : 0.20);
+
+    // 细腻手账点阵微纹
+    ctx.fillStyle = isLight ? 'rgba(120,92,64,0.065)' : 'rgba(255,255,255,0.05)';
+    for (let gx = 40; gx < W; gx += 36) {
+      for (let gy = 40; gy < H; gy += 36) {
+        ctx.fillRect(gx, gy, 1.8, 1.8);
+      }
+    }
+
+    // 2. 双层杂志装帧框 + 四角星芒花纹
+    ctx.strokeStyle = lineCol; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(44, 44, W - 88, H - 88, 36); ctx.stroke();
+    ctx.strokeStyle = hexToRgba(accent, isLight ? 0.24 : 0.30); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(58, 58, W - 116, H - 116, 28); ctx.stroke();
+
+    // 3. 右上角精致双环圆形纪念邮戳（旋转 -11°）
+    const endY = REPORT.last_ts ? new Date(Number(REPORT.last_ts) * 1000 + 8 * 3600000).getUTCFullYear() : new Date().getFullYear();
+    ctx.save();
+    ctx.translate(W - 188, 198);
+    ctx.rotate(-0.19);
+    ctx.strokeStyle = hexToRgba(accent, 0.56); ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = hexToRgba(accent, 0.78);
+    ctx.font = '700 15px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('OUR MEMORY', 0, -18);
+    ctx.font = '800 28px "Songti SC", Georgia, serif';
+    ctx.fillText(String(endY), 0, 14);
+    ctx.font = '600 13px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText('✦ 珍藏纪念 ✦', 0, 38);
+    // 邮戳波浪线
+    ctx.strokeStyle = hexToRgba(accent, 0.34); ctx.lineWidth = 1.6;
+    for (let k = -1; k <= 1; k++) {
+      ctx.beginPath();
+      for (let wx = -132; wx <= -80; wx += 4) {
+        const wy = k * 14 + Math.sin(wx * 0.22) * 3.5;
+        if (wx === -132) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.textAlign = 'left';
+
+    // 4. 顶部杂志报头：眉批 + 双人圆形真实微信头像 + 大标题 + 主题副题
+    const isGroup = REPORT.category === 'group';
+    const titleStr = isGroup ? (REPORT.peer_name || REPORT.display_name) : `${REPORT.self_name || '我'} 与 ${REPORT.peer_name || REPORT.display_name}`;
+    ctx.fillStyle = accent;
+    ctx.fillRect(102, 126, 36, 4);
+    ctx.font = '700 22px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(`${scopeLbl} · 时光纪念画报`, 152, 136);
+
+    const drawCircleAvatar = (img, cx0, cy0, rad, ringCol) => {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx0, cy0, rad + 4, 0, Math.PI * 2); ctx.fillStyle = ringCol; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx0, cy0, rad, 0, Math.PI * 2); ctx.clip();
+      const s = Math.min(img.width, img.height);
+      ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, cx0 - rad, cy0 - rad, rad * 2, rad * 2);
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(cx0, cy0, rad, 0, Math.PI * 2); ctx.strokeStyle = bgA; ctx.lineWidth = 3; ctx.stroke();
+    };
+    let titleX = 102;
+    if (!isGroup && imgSelf && imgPeer) {
+      drawCircleAvatar(imgSelf, 138, 212, 34, accent);
+      drawCircleAvatar(imgPeer, 192, 212, 34, accent2);
+      titleX = 246;
+    } else if (imgPeer) {
+      drawCircleAvatar(imgPeer, 140, 212, 36, accent);
+      titleX = 198;
+    }
+
+    ctx.fillStyle = txtMain;
+    ctx.font = `800 ${titleX > 200 ? 58 : 68}px "Songti SC", "STSong", Georgia, serif`;
+    ctx.fillText(titleStr.slice(0, 13), titleX, 232);
+
+    ctx.fillStyle = txtSub;
+    ctx.font = '26px "Kaiti SC", "STKaiti", "Songti SC", serif';
+    ctx.fillText(`「 ${badge} 」  ·  ${fmtDateCN(REPORT.first_ts)} — ${fmtDateCN(REPORT.last_ts)}`, 102, 290);
+
+    // 5. 核心大字报数据区（巨幅衬线字 + 柔和荧光笔底色）
+    ctx.strokeStyle = lineCol; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(102, 336); ctx.lineTo(W - 102, 336); ctx.stroke();
+
+    const msgStr = fmtNum(REPORT.total_messages);
+    const charStr = fmtWan(REPORT.total_chars);
+    // 左栏：对话总句
+    ctx.fillStyle = txtSoft; ctx.font = '600 21px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText('写下的对话', 102, 384);
+    ctx.fillStyle = hexToRgba(accent, isLight ? 0.16 : 0.24);
+    ctx.beginPath(); ctx.roundRect(98, 444, Math.min(370, msgStr.length * 42 + 40), 22, 8); ctx.fill();
+    ctx.fillStyle = accent; ctx.font = '900 72px "Songti SC", Georgia, serif';
+    ctx.fillText(msgStr, 102, 464);
+    const msgW = ctx.measureText(msgStr).width;
+    ctx.fillStyle = txtMain; ctx.font = '700 26px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText('句', 112 + msgW, 460);
+    ctx.fillStyle = txtSub; ctx.font = '22px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(`跨越 ${fmtNum(REPORT.span_days)} 天 · 有 ${fmtNum(REPORT.active_days)} 天都在彼此日常里`, 102, 508);
+
+    // 右栏：累计字数
+    ctx.fillStyle = txtSoft; ctx.font = '600 21px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText('留下的字迹', 594, 384);
+    ctx.fillStyle = hexToRgba(accent2, isLight ? 0.15 : 0.24);
+    ctx.beginPath(); ctx.roundRect(590, 444, Math.min(340, charStr.length * 36 + 30), 22, 8); ctx.fill();
+    ctx.fillStyle = accent2; ctx.font = '900 66px "Songti SC", Georgia, serif';
+    ctx.fillText(charStr, 594, 462);
+    const chW = ctx.measureText(charStr).width;
+    ctx.fillStyle = txtMain; ctx.font = '700 24px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText('字', 604 + chW, 458);
+    ctx.fillStyle = txtSub; ctx.font = '22px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(`约合 ${(Math.max(0.1, (REPORT.total_chars || 0) / 18000)).toFixed(1)} 本《小王子》`, 594, 508);
+
+    // 6. 中部双可视化艺术画廊：左「24H 陪伴星盘时钟」 + 右「月度温度平滑曲线」
+    const visY = 556, visH = 340;
+    // 左卡：24H 星盘
+    ctx.fillStyle = paperBg; ctx.beginPath(); ctx.roundRect(102, visY, 412, visH, 26); ctx.fill();
+    ctx.strokeStyle = lineCol; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = txtSub; ctx.font = '700 20px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText('24H 陪伴节律（北京时间）', 130, visY + 42);
+    const hArr = (REPORT.hourly_counts && REPORT.hourly_counts.length === 24) ? REPORT.hourly_counts : new Array(24).fill(1);
+    const maxH = Math.max(1, ...hArr);
+    const cx = 308, cy = visY + 196, rIn = 46, rMax = 104;
+    ctx.strokeStyle = lineCol; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, rIn - 4, 0, Math.PI * 2); ctx.stroke();
+    hArr.forEach((v, h) => {
+      const ang = (h / 24) * Math.PI * 2 - Math.PI / 2;
+      const len = rIn + Math.max(8, Math.sqrt(v / maxH) * (rMax - rIn));
+      ctx.strokeStyle = (h >= 22 || h < 6) ? accent2 : (h < 12 ? accent3 : accent);
+      ctx.globalAlpha = 0.38 + 0.62 * (v / maxH);
+      ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * rIn, cy + Math.sin(ang) * rIn);
+      ctx.lineTo(cx + Math.cos(ang) * len, cy + Math.sin(ang) * len);
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1; ctx.textAlign = 'center';
+    ctx.fillStyle = accent; ctx.font = '800 25px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(`${String(REPORT.busiest_hour ?? 22).padStart(2, '0')}:00`, cx, cy + 5);
+    ctx.fillStyle = txtSoft; ctx.font = '15px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText('最常相遇', cx, cy + 25);
+    ctx.textAlign = 'left';
+
+    // 右卡：月度温度曲线
+    ctx.fillStyle = paperBg; ctx.beginPath(); ctx.roundRect(540, visY, 438, visH, 26); ctx.fill();
+    ctx.strokeStyle = lineCol; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = txtSub; ctx.font = '700 20px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText('月度聊天温度起伏', 568, visY + 42);
+    const mEntries = Object.entries(REPORT.monthly_counts || {}).slice(-12);
+    if (mEntries.length >= 2) {
+      const mx0 = 576, my0 = visY + 86, mw = 368, mh = 180;
+      const mMax = Math.max(1, ...mEntries.map(([, v]) => Number(v || 0)));
+      const pts = mEntries.map(([, v], i) => [
+        mx0 + (i / (mEntries.length - 1)) * mw,
+        my0 + mh - (Number(v || 0) / mMax) * (mh - 16),
+      ]);
+      const traceCatmull = () => {
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+          const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = Math.min(my0 + mh, Math.max(my0 - 6, p1[1] + (p2[1] - p0[1]) / 6));
+          const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = Math.min(my0 + mh, Math.max(my0 - 6, p2[1] - (p3[1] - p1[1]) / 6));
+          ctx.bezierCurveTo(c1x, c1y, c2x, c2y, p2[0], p2[1]);
+        }
+      };
+      // 柔和填充
+      const ag = ctx.createLinearGradient(0, my0, 0, my0 + mh);
+      ag.addColorStop(0, hexToRgba(accent, 0.34));
+      ag.addColorStop(1, hexToRgba(accent, 0.0));
+      ctx.beginPath();
+      traceCatmull();
+      ctx.lineTo(pts[pts.length - 1][0], my0 + mh);
+      ctx.lineTo(pts[0][0], my0 + mh);
+      ctx.closePath();
+      ctx.fillStyle = ag; ctx.fill();
+      // 平滑折线（100% 精准穿过每一个圆点中心）
+      ctx.beginPath();
+      traceCatmull();
+      ctx.strokeStyle = accent; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.stroke();
+      // 端点圆点与月份标签
+      ctx.fillStyle = txtSoft; ctx.font = '15px -apple-system, "PingFang SC", sans-serif'; ctx.textAlign = 'center';
+      pts.forEach(([px, py], i) => {
+        ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+        if (i === 0 || i === pts.length - 1 || i === Math.floor(pts.length / 2)) {
+          ctx.fillStyle = txtSoft;
+          ctx.fillText(String(mEntries[i][0]).slice(5) + '月', px, my0 + mh + 26);
+        }
+      });
+      ctx.textAlign = 'left';
+    }
+
+    // 7. 纪念票根撕边区（左右半圆缺口 + 虚线装订）
+    const tickY = 948, tickH = 310;
+    ctx.fillStyle = paperBg; ctx.beginPath(); ctx.roundRect(102, tickY, W - 204, tickH, 26); ctx.fill();
+    ctx.strokeStyle = lineCol; ctx.lineWidth = 1.5; ctx.stroke();
+    // 票根左右半圆缺口
+    ctx.fillStyle = bgB;
+    ctx.beginPath(); ctx.arc(102, tickY + 156, 18, -Math.PI / 2, Math.PI / 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(W - 102, tickY + 156, 18, Math.PI / 2, -Math.PI / 2); ctx.fill();
+    ctx.strokeStyle = lineCol; ctx.setLineDash([8, 8]);
+    ctx.beginPath(); ctx.moveTo(132, tickY + 156); ctx.lineTo(W - 132, tickY + 156); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 上半票根：3 个关键刻度横排
+    const cols3 = [
+      ['最长连续陪伴', `${fmtNum(REPORT.longest_streak_days)} 天`, REPORT.streak_range && REPORT.streak_range !== '-' ? REPORT.streak_range : `活跃度 ${fmtPct(REPORT.active_rate)}%`],
+      ['聊得最热络那天', `${REPORT.busiest_day || '-'}`, `单日 ${fmtNum(REPORT.busiest_day_count)} 句`],
+      [!isGroup && REPORT.sync_score ? '彼此同频默契' : '生活碎片', !isGroup && REPORT.sync_score ? `${REPORT.sync_score} 分` : `${fmtNum(getMediaCount(REPORT.media_summary,'图片','image'))} 张照`, !isGroup && fmtPct(REPORT.fast_reply_rate) > 0 ? `一分钟内秒回 ${fmtPct(REPORT.fast_reply_rate)}%` : `共同留下的画面`],
+    ];
+    cols3.forEach(([lb, v, sub], i) => {
+      const bx = 138 + i * 276;
+      ctx.fillStyle = txtSoft; ctx.font = '600 18px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(lb, bx, tickY + 46);
+      ctx.fillStyle = i === 0 ? accent : (i === 1 ? txtMain : accent2);
+      ctx.font = `800 ${v.length > 8 ? 28 : 34}px "Songti SC", Georgia, serif`;
+      ctx.fillText(v, bx, tickY + 94);
+      ctx.fillStyle = txtSub; ctx.font = '18px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillText(sub.slice(0, 16), bx, tickY + 128);
+    });
+
+    // 下半票根：高光词胶囊 + 共享生活碎片
+    const ms = REPORT.media_summary || {}, bits = [];
+    const pCnt = getMediaCount(ms,'图片','image'), vCnt = getMediaCount(ms,'语音','voice'), cCnt = getMediaCount(ms,'通话','call');
+    if (pCnt > 0) bits.push(`${fmtNum(pCnt)} 张照片`);
+    if (vCnt > 0) bits.push(`${fmtNum(vCnt)} 段语音`);
+    if (cCnt > 0) bits.push(`${fmtNum(cCnt)} 次通话`);
+    ctx.fillStyle = txtSub; ctx.font = '21px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(bits.length ? `共享的生活碎片：${bits.join('  ·  ')}` : `每一天平淡的问候，都让日子发着光`, 138, tickY + 210);
+
+    if (!REPORT.hide_words && REPORT.top_words && REPORT.top_words.length) {
+      let tx = 138;
+      ctx.font = '600 19px -apple-system, "PingFang SC", sans-serif';
+      REPORT.top_words.slice(0, 5).forEach((w, idx) => {
+        const lbl = `✦ ${w.word}`;
+        const tw = ctx.measureText(lbl).width + 28;
+        if (tx + tw > W - 130) return;
+        ctx.fillStyle = hexToRgba(idx % 2 === 0 ? accent : accent2, isLight ? 0.12 : 0.20);
+        ctx.beginPath(); ctx.roundRect(tx, tickY + 236, tw, 38, 19); ctx.fill();
+        ctx.fillStyle = txtMain;
+        ctx.fillText(lbl, tx + 14, tickY + 262);
+        tx += tw + 12;
+      });
+    }
+
+    // 8. 底部手写体真心寄语 + 雅致画报落款
+    const quoteText = finaleWhisper || '愿往后岁岁年年，手机一亮，依然是熟悉的名字。';
+    ctx.fillStyle = hexToRgba(accent, 0.28);
+    ctx.font = '800 96px Georgia, serif';
+    ctx.fillText('“', 96, 1378);
+    ctx.fillStyle = txtMain;
+    ctx.font = '32px "Kaiti SC", "STKaiti", "BiauKai", "Songti SC", serif';
+    drawWrapped(quoteText, 152, 1370, W - 260, 48, 3);
+
+    // 底部极简画报脚注（绝无工具/技术术语）
+    ctx.strokeStyle = lineCol; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(102, 1546); ctx.lineTo(W - 102, 1546); ctx.stroke();
+    ctx.fillStyle = txtSoft; ctx.font = '600 18px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillText(`OUR MEMORY BOOK · ${endY}`, 102, 1586);
+    ctx.textAlign = 'right';
+    ctx.fillText(`${titleStr.slice(0, 14)} · 珍藏留念`, W - 102, 1586);
+    ctx.textAlign = 'left';
+
+    const dataUrl = c.toDataURL('image/png');
+    document.getElementById('poster-img').src = dataUrl;
+    document.getElementById('poster-modal').classList.add('open');
+    try { const a = document.createElement('a'); a.href = dataUrl; a.download = `我们的年度记忆_${(REPORT.peer_name||'recap').replace(/[\\/:*?"<>|]/g,'_')}.png`; a.click(); } catch {}
+  }
+  document.getElementById('poster-close').addEventListener('click', () => document.getElementById('poster-modal').classList.remove('open'));
+  document.getElementById('poster-modal').addEventListener('click', e => { if (e.target.id === 'poster-modal') document.getElementById('poster-modal').classList.remove('open'); });
+
+  // ==================== 解锁与 Single-RTT 秒开 ====================
+  function showError(title, desc) {
+    document.getElementById('loading-screen').hidden = true;
+    document.getElementById('lock-screen').hidden = true;
+    document.getElementById('err-title').textContent = title;
+    document.getElementById('err-desc').textContent = desc;
+    document.getElementById('error-screen').hidden = false;
+  }
+
+  async function tryUnlock() {
+    const inp = document.getElementById('pass-input'), errEl = document.getElementById('pass-err');
+    const code = inp.value.trim();
+    if (!code) { errEl.textContent = '请输入访问暗号'; inp.classList.add('shake'); setTimeout(()=>inp.classList.remove('shake'), 400); return; }
+    errEl.textContent = '正在本地轻轻拆封...';
+    try {
+      const data = await decryptEnvelope(lockedEnvelope, urlKeyBytes, code);
+      spawnBurst(0.5, 0.48);
+      renderStory(data);
+    } catch {
+      errEl.textContent = '暗号不太对，再想想看呀';
+      inp.classList.add('shake'); setTimeout(()=>inp.classList.remove('shake'), 400);
+    }
+  }
+  document.getElementById('unlock-btn').addEventListener('click', tryUnlock);
+  document.getElementById('pass-input').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+
+  async function openEnvelope(env) {
+    if (!env || env.__not_found) {
+      showError('这份记忆已过期或已被收回', '主人已设置自动过期或手动销毁了该分享链接，云端密文已彻底清除。');
+      return;
+    }
+    applyDesignStyle(env.theme === 'film' ? 'polaroid_warm' : 'celestial');
+    if (env.locked) {
+      lockedEnvelope = env;
+      document.getElementById('loading-screen').hidden = true;
+      document.getElementById('lock-screen').hidden = false;
+      setTimeout(() => document.getElementById('pass-input').focus(), 80);
+    } else {
+      const data = await decryptEnvelope(env, urlKeyBytes, '');
+      renderStory(data);
+    }
+  }
+
+  async function bootstrap() {
+    initParticles();
+    if (window.__RECAP_INLINE_DATA__) { renderStory(window.__RECAP_INLINE_DATA__); return; }
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('preview_url')) {
+      try {
+        const r = await fetch(qs.get('preview_url'));
+        if (!r.ok) throw new Error('preview load failed');
+        renderStory(await r.json()); return;
+      } catch {
+        showError('本地预览加载失败', '请回到桌面端重新点击「刷新右侧预览」。'); return;
+      }
+    }
+
+    const m = location.pathname.match(/\/s\/([A-Za-z0-9_-]{6,64})/);
+    const hashParams = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+    const kStr = hashParams.get('k') || '';
+    if (!m || !kStr) {
+      showError('链接不完整', '这份链接缺少必要的端到端解密密钥片段（#k=...），请向分享者索取完整链接。');
+      return;
+    }
+    try {
+      urlKeyBytes = b64uToBytes(kStr);
+      if (urlKeyBytes.length !== 32) throw new Error('bad key');
+    } catch {
+      showError('解密密钥格式无效', '链接中的解密片段似乎被截断了，请核对后再试。');
+      return;
+    }
+
+    const inlineEl = document.getElementById('wxe-inline-env');
+    if (inlineEl && inlineEl.textContent) {
+      try { await openEnvelope(JSON.parse(inlineEl.textContent)); return; }
+      catch { showError('拆封失败', '未能解开这份回忆画册，可能是链接被截断或已失效。'); return; }
+    }
+
+    try {
+      const resp = await fetch(`/api/payload/${encodeURIComponent(m[1])}`, { cache: 'no-store' });
+      if (resp.status === 404 || resp.status === 410) {
+        showError('这份记忆已过期或已被收回', '主人已设置自动过期或手动销毁了该分享链接，云端密文已彻底清除。');
+        return;
+      }
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      await openEnvelope(await resp.json());
+    } catch {
+      showError('拆封失败', '未能解开这份回忆画册，可能是链接被截断或已失效。');
+    }
+  }
+
+  // 支持 Worker 0ms 流式首屏注入：密文若放在 </body> 尾部，直接立即渲染
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrap, { once: true });
+  } else {
+    bootstrap();
+  }
+})();
+</script>
+<!--WXE_ENV_SLOT-->
+</body>
+</html>

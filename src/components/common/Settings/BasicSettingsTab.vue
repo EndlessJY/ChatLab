@@ -13,6 +13,7 @@ import UITabs from '@/components/UI/Tabs.vue'
 import { usePlatformService } from '@/services'
 import { IS_ELECTRON, IS_WEB_WASM } from '@/utils/platform'
 import { INSIGHT_CARD_THEMES, type InsightCardThemeId } from '@/utils/insight-card-theme'
+import { PRESET_TIMEZONES } from '@openchatlab/core'
 import type { DesktopCloseBehavior } from '@openchatlab/shared-types'
 
 const { t } = useI18n()
@@ -33,7 +34,17 @@ withDefaults(
 const layoutStore = useLayoutStore()
 const settingsStore = useSettingsStore()
 const { toolsPanelPosition } = storeToRefs(layoutStore)
-const { locale, defaultSessionTab, insightCardTheme, debugMode } = storeToRefs(settingsStore)
+const { locale, defaultSessionTab, insightCardTheme, debugMode, timezone } = storeToRefs(settingsStore)
+
+const timezoneOptions = PRESET_TIMEZONES.map((item) => ({
+  label: item.label,
+  value: item.value,
+}))
+
+async function handleTimezoneChange(value: string) {
+  await settingsStore.setTimezone(value)
+  toast.success('时区已更新，切换或刷新分析视图后按新时区重算')
+}
 
 // Auto Launch
 const openAtLogin = ref(false)
@@ -188,6 +199,21 @@ const desktopCloseBehaviorOptions = computed(() => [
           <div class="w-72">
             <UITabs v-model="currentLocale" size="sm" class="gap-0" :items="languageOptions"></UITabs>
           </div>
+        </div>
+        <div class="border-t border-gray-200 dark:border-gray-700"></div>
+        <div class="flex items-center justify-between p-4">
+          <div class="flex-1 pr-4">
+            <p class="text-sm font-medium text-gray-900 dark:text-white">统计与显示时区</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">
+              默认北京时间 (Asia/Shanghai)，防止非东八区环境下 24 小时分布与热力图错位
+            </p>
+          </div>
+          <USelect
+            :model-value="timezone"
+            :items="timezoneOptions"
+            class="w-64"
+            @update:model-value="(val) => handleTimezoneChange(String(val))"
+          />
         </div>
         <template v-if="IS_ELECTRON">
           <div class="border-t border-gray-200 dark:border-gray-700"></div>

@@ -18,6 +18,7 @@ export const FULL_MSG_COLUMNS = `
   msg.content,
   msg.ts as timestamp,
   msg.type,
+  msg.platform_message_id as platformMessageId,
   msg.reply_to_message_id as replyToMessageId,
   reply_msg.content as replyToContent,
   COALESCE(reply_m.group_nickname, reply_m.account_name, reply_m.platform_id) as replyToSenderName`
@@ -47,6 +48,7 @@ export interface FullMessageRow {
   content: string | null
   timestamp: number
   type: number
+  platformMessageId?: string | null
   replyToMessageId: string | null
   replyToContent: string | null
   replyToSenderName: string | null
@@ -62,6 +64,7 @@ export interface MappedMessage {
   content: string
   timestamp: number
   type: number
+  platformMessageId?: string | null
   replyToMessageId: string | null
   replyToContent: string | null
   replyToSenderName: string | null
@@ -88,6 +91,7 @@ export function mapMessageRow(row: FullMessageRow): MappedMessage {
     content: row.content != null ? String(row.content) : '',
     timestamp: Number(row.timestamp),
     type: Number(row.type),
+    platformMessageId: row.platformMessageId ?? null,
     replyToMessageId: row.replyToMessageId || null,
     replyToContent: row.replyToContent || null,
     replyToSenderName: row.replyToSenderName || null,

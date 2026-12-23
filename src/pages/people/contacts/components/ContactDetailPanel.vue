@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { ContactItem } from '@openchatlab/shared-types'
+import LazyAvatar from '@/components/common/avatar/LazyAvatar.vue'
 
 const props = defineProps<{
   contact: ContactItem | null
@@ -47,22 +48,14 @@ function avatarText(contact: ContactItem): string {
     <div v-else-if="contact" class="min-h-0 flex-1 overflow-y-auto">
       <section class="px-5 py-5">
         <div class="flex items-start gap-4">
-          <div class="relative shrink-0">
-            <img
-              v-if="contact.avatar"
-              :src="contact.avatar"
-              :alt="contact.displayName"
-              loading="lazy"
-              decoding="async"
-              class="h-16 w-16 rounded-2xl object-cover shadow-sm ring-2 ring-white dark:ring-page-dark"
-            />
-            <div
-              v-else
-              class="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-gray-155 to-gray-200 text-lg font-bold text-gray-700 dark:from-gray-800 dark:to-page-dark dark:text-gray-200"
-            >
-              {{ avatarText(contact) }}
-            </div>
-          </div>
+          <LazyAvatar
+            :src="contact.avatar"
+            :alt="contact.displayName"
+            :text="avatarText(contact)"
+            root-class="relative h-16 w-16 shrink-0"
+            image-class="h-16 w-16 rounded-2xl object-cover shadow-sm ring-2 ring-white dark:ring-page-dark"
+            fallback-class="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-gray-155 to-gray-200 text-lg font-bold text-gray-700 dark:from-gray-800 dark:to-page-dark dark:text-gray-200"
+          />
           <div class="min-w-0 flex-1 pt-1">
             <h2 class="truncate text-lg font-bold tracking-tight text-gray-900 dark:text-white">
               {{ contact.displayName }}

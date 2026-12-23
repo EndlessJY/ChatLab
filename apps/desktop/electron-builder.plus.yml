@@ -1,0 +1,45 @@
+# ChatLab+ 本地增强版独立打包配置（与原版 ChatLab.app 并存，零覆盖冲突）
+appId: com.chatlab.plus
+productName: ChatLab+
+afterPack: scripts/verify-packaged-local-runtime.mjs
+directories:
+  buildResources: build
+  output: dist-plus
+files:
+  - out/**/*
+  - '!**/.vscode/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml,CHANGELOG.md,README.md}'
+  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - '!{tsconfig.json,tsconfig.node.json}'
+  - '!node_modules/@node-rs/jieba/dict.txt'
+  - '!node_modules/@node-rs/jieba/idf.txt'
+  - '!node_modules/@node-rs/jieba/dict.js'
+  - '!node_modules/@node-rs/jieba/dict.d.ts'
+  - '!node_modules/onnxruntime-node/bin/napi-v6/**'
+  - 'node_modules/onnxruntime-node/bin/napi-v6/${platform}/${arch}/**'
+  - '!node_modules/@openchatlab/parser-native/{target,src,node_modules}/**'
+  - '!node_modules/@openchatlab/parser-native/{Cargo.toml,Cargo.lock,build.rs,.gitignore}'
+asarUnpack:
+  - resources/**
+  - node_modules/sqlite-vec*/**
+  - node_modules/onnxruntime-node/**
+  - node_modules/@img/**
+  - node_modules/@openchatlab/parser-native/**
+mac:
+  icon: build/plus/icon.icns
+  category: public.app-category.productivity
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  identity: null
+  extraResources:
+    - from: native/better_sqlite3.node
+      to: native/better_sqlite3.node
+  extendInfo:
+    - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
+    - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
+  target:
+    - target: dir
+      arch:
+        - arm64
+npmRebuild: true

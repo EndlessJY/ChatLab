@@ -1,5 +1,6 @@
 import { app, dialog } from 'electron'
-import { MigrationRunner, ALL_MIGRATIONS } from '@openchatlab/config'
+import { MigrationRunner, ALL_MIGRATIONS, loadConfig } from '@openchatlab/config'
+import { setActiveTimezone } from '@openchatlab/core'
 import { appLogger, logNativeParserStatus } from '@openchatlab/node-runtime'
 import type { RuntimeIdentity } from '@openchatlab/node-runtime/data-dir-compat'
 import { migrateAllDatabases, checkMigrationNeeded } from '../database/core'
@@ -47,6 +48,13 @@ export async function prepareDesktopRuntime(isTestMode: boolean): Promise<boolea
     if (updateRequirement && !isTestMode) {
       await app.whenReady()
       await initLocale()
+
+      try {
+        const config = loadConfig()
+        setActiveTimezone(config.ui?.timezone)
+      } catch {
+        setActiveTimezone('Asia/Shanghai')
+      }
       await recoverRequiredDesktopUpdate(updateRequirement)
       return false
     }
@@ -72,6 +80,13 @@ export async function prepareDesktopRuntime(isTestMode: boolean): Promise<boolea
   }).run()
 
   await initLocale()
+
+  try {
+    const config = loadConfig()
+    setActiveTimezone(config.ui?.timezone)
+  } catch {
+    setActiveTimezone('Asia/Shanghai')
+  }
 
   try {
     migrateDatabasesIfNeeded(runtime)

@@ -15,6 +15,7 @@ import type { MemberWithStats } from '@/types/analysis'
 import { useSessionStore } from '@/stores/session'
 import { useDataService } from '@/services'
 import { useToast } from '@/composables/useToast'
+import LazyAvatar from '@/components/common/avatar/LazyAvatar.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -236,18 +237,14 @@ onMounted(() => {
                 :class="selectedPlatformId === member.platformId ? 'bg-primary-50 dark:bg-primary-900/20' : ''"
                 @click="selectedPlatformId = member.platformId"
               >
-                <img
-                  v-if="member.avatar"
+                <LazyAvatar
                   :src="member.avatar"
                   :alt="getDisplayName(member)"
-                  class="h-8 w-8 shrink-0 rounded-full object-cover"
+                  :text="getDisplayName(member).slice(0, 1)"
+                  root-class="h-8 w-8 shrink-0"
+                  image-class="h-8 w-8 rounded-full object-cover"
+                  fallback-class="flex h-8 w-8 items-center justify-center rounded-full bg-linear-to-br from-gray-300 to-gray-400 text-xs font-medium text-white dark:from-gray-600 dark:to-gray-700"
                 />
-                <div
-                  v-else
-                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-gray-300 to-gray-400 text-xs font-medium text-white dark:from-gray-600 dark:to-gray-700"
-                >
-                  {{ getDisplayName(member).slice(0, 1) }}
-                </div>
                 <div class="min-w-0 flex-1">
                   <p class="truncate text-sm font-medium text-gray-900 dark:text-white">
                     {{ getDisplayName(member) }}

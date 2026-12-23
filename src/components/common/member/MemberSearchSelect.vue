@@ -4,6 +4,7 @@ import { onClickOutside, useDebounceFn } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
 
 import { useDataService } from '@/services'
+import LazyAvatar from '@/components/common/avatar/LazyAvatar.vue'
 import type { MemberWithStats } from '@/types/analysis'
 import { formatMemberOption, getMemberDisplayName, mergeMemberPages } from './member-select-utils'
 
@@ -228,13 +229,14 @@ watch(
           class="flex w-full min-w-0 items-center gap-2 px-3 py-2 text-left hover:bg-gray-50 dark:hover:bg-gray-800"
           @click="selectMember(option.member)"
         >
-          <img v-if="option.avatar" :src="option.avatar" :alt="option.label" class="h-7 w-7 rounded object-cover" />
-          <div
-            v-else
-            class="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-gray-200 text-xs font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-200"
-          >
-            {{ option.label.slice(0, 1) }}
-          </div>
+          <LazyAvatar
+            :src="option.avatar"
+            :alt="option.label"
+            :text="option.label.slice(0, 1)"
+            root-class="h-7 w-7 shrink-0"
+            image-class="h-7 w-7 rounded object-cover"
+            fallback-class="flex h-7 w-7 items-center justify-center rounded bg-gray-200 text-xs font-medium text-gray-600 dark:bg-gray-700 dark:text-gray-200"
+          />
           <div class="min-w-0 flex-1">
             <div class="truncate text-sm text-gray-800 dark:text-gray-100">{{ option.label }}</div>
             <div class="truncate text-xs text-gray-500 dark:text-gray-400">

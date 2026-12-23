@@ -62,12 +62,18 @@ export function registerCacheRoutes(server: FastifyInstance, ctx: CacheRouteCont
   const downloadsDir = ctx.downloadsDir ?? pp.getDownloadsDir()
 
   server.get('/_web/cache/info', async () => {
+    const userDataExtras = ['vector', 'insight', 'contacts', 'people']
+      .map((sub) => path.join(pp.getUserDataDir(), sub))
+      .filter((p) => path.resolve(p) !== path.resolve(pp.getDatabaseDir()))
+    const bridgeSystemDir = path.join(pp.getSystemDir(), 'wechat-bridge')
+
     const directories = [
       {
         id: 'databases',
         name: 'settings.storage.cache.databases.name',
         description: 'settings.storage.cache.databases.description',
         path: pp.getDatabaseDir(),
+        extraPaths: userDataExtras,
         scope: 'user-data',
         rootPath: pp.getUserDataDir(),
         icon: 'i-heroicons-circle-stack',
@@ -78,6 +84,7 @@ export function registerCacheRoutes(server: FastifyInstance, ctx: CacheRouteCont
         name: 'settings.storage.cache.ai.name',
         description: 'settings.storage.cache.ai.description',
         path: pp.getAiDataDir(),
+        extraPaths: [bridgeSystemDir],
         scope: 'system-data',
         rootPath: pp.getSystemDir(),
         icon: 'i-heroicons-sparkles',
@@ -88,6 +95,7 @@ export function registerCacheRoutes(server: FastifyInstance, ctx: CacheRouteCont
         name: 'settings.storage.cache.statsCache.name',
         description: 'settings.storage.cache.statsCache.description',
         path: pp.getCacheDir(),
+        extraPaths: [] as string[],
         scope: 'system-data',
         rootPath: pp.getSystemDir(),
         icon: 'i-heroicons-bolt',
@@ -98,6 +106,7 @@ export function registerCacheRoutes(server: FastifyInstance, ctx: CacheRouteCont
         name: 'settings.storage.cache.logs.name',
         description: 'settings.storage.cache.logs.description',
         path: pp.getLogsDir(),
+        extraPaths: [] as string[],
         scope: 'system-data',
         rootPath: pp.getSystemDir(),
         icon: 'i-heroicons-document-text',
@@ -106,8 +115,14 @@ export function registerCacheRoutes(server: FastifyInstance, ctx: CacheRouteCont
     ]
 
     const results = await Promise.all(
-      directories.map(async (dir) => {
-        const [size, fileCount] = await Promise.all([getDirSize(dir.path), getFileCount(dir.path)])
+      directories.map(async ({ extraPaths, ...dir }) => {
+        const allPaths = [dir.path, ...extraPaths]
+        const [sizes, counts] = await Promise.all([
+          Promise.all(allPaths.map((p) => getDirSize(p))),
+          Promise.all(allPaths.map((p) => getFileCount(p))),
+        ])
+        const size = sizes.reduce((sum, n) => sum + n, 0)
+        const fileCount = counts.reduce((sum, n) => sum + n, 0)
         return { ...dir, size, fileCount, exists: fs.existsSync(dir.path) }
       })
     )
@@ -134,6 +149,15 @@ export function registerCacheRoutes(server: FastifyInstance, ctx: CacheRouteCont
     for (const file of files) {
       const filePath = path.join(dirPath, file)
       const stat = await fsp.stat(filePath)
+      if (cacheId === 'cache' && file === 'wechat-engine' && stat.isDirectory()) {
+        // Clear decrypted DB & media caches while preserving non-sensitive active account index
+        const engineEntries = await fsp.readdir(filePath)
+        for (const entry of engineEntries) {
+          if (entry === 'accounts.json') continue
+          await fsp.rm(path.join(filePath, entry), { recursive: true, force: true })
+        }
+        continue
+      }
       if (stat.isDirectory()) {
         await fsp.rm(filePath, { recursive: true })
       } else {

@@ -6,7 +6,7 @@
 import { ref, watch, nextTick, toRaw, computed, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useVirtualizer } from '@tanstack/vue-virtual'
-import dayjs from 'dayjs'
+import { formatDate, formatWithDayjs } from '@/utils/dateFormat'
 import MessageItem from './MessageItem.vue'
 import { chatTopicColorStyle, isMessageInChatTopicHighlight, type ChatTopicHighlight } from './topic-highlight'
 import type { ChatRecordMessage, ChatRecordQuery } from './types'
@@ -509,10 +509,8 @@ function getTimeSeparator(index: number): string | null {
   const prevTs = prevMsg.timestamp
   const gap = currentTs - prevTs
 
-  // 检查是否跨天
-  const currentDay = dayjs.unix(currentTs).startOf('day')
-  const prevDay = dayjs.unix(prevTs).startOf('day')
-  const isDifferentDay = !currentDay.isSame(prevDay)
+  // 检查是否跨天（统一按配置时区）
+  const isDifferentDay = formatDate(currentTs) !== formatDate(prevTs)
 
   // 跨天或间隔超过阈值时显示时间分隔线
   if (isDifferentDay || gap >= TIME_SEPARATOR_THRESHOLD) {
@@ -523,18 +521,16 @@ function getTimeSeparator(index: number): string | null {
 }
 
 /**
- * 格式化时间分隔线的时间显示
+ * 格式化时间分隔线的时间显示（统一按配置时区，默认 Asia/Shanghai）
  * - 当天消息：HH:mm
  * - 非当天消息：YYYY-MM-DD HH:mm
  */
 function formatSeparatorTime(timestamp: number): string {
-  const msgTime = dayjs.unix(timestamp)
-  const today = dayjs().startOf('day')
-
-  if (msgTime.isSame(today, 'day')) {
-    return msgTime.format('HH:mm')
+  const todayKey = formatDate(Math.floor(Date.now() / 1000))
+  if (formatDate(timestamp) === todayKey) {
+    return formatWithDayjs(timestamp, 'HH:mm')
   }
-  return msgTime.format('YYYY-MM-DD HH:mm')
+  return formatWithDayjs(timestamp, 'YYYY-MM-DD HH:mm')
 }
 
 // 测量元素高度的回调（用于动态高度）

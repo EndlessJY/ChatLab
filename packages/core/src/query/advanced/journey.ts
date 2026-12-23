@@ -7,6 +7,7 @@
 
 import type { TimeFilter } from '@openchatlab/shared-types'
 import type { DatabaseAdapter } from '../../interfaces'
+import { getSqlTimeModifier } from '../../timezone'
 import { buildSystemMessageFilter, buildTimeFilter, hasTable } from '../filters'
 import { hasSessionIndex } from '../session-queries'
 
@@ -158,9 +159,9 @@ function queryMonthlyRows(db: DatabaseAdapter, filter?: TimeFilter): MonthlyRow[
   return db
     .prepare(
       `SELECT
-         strftime('%Y-%m', msg.ts, 'unixepoch', 'localtime') AS month,
+         strftime('%Y-%m', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') AS month,
          COUNT(*) AS messageCount,
-         COUNT(DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', 'localtime')) AS activeDays,
+         COUNT(DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', '${getSqlTimeModifier()}')) AS activeDays,
          MIN(msg.ts) AS firstMessageTs,
          MAX(msg.ts) AS lastMessageTs
        FROM message msg
@@ -209,7 +210,7 @@ function querySegmentRows(db: DatabaseAdapter, filter?: TimeFilter): SegmentRow[
          summary.startTs,
          summary.endTs,
          summary.messageCount,
-         strftime('%Y-%m', summary.startTs, 'unixepoch', 'localtime') AS startMonth,
+         strftime('%Y-%m', summary.startTs, 'unixepoch', '${getSqlTimeModifier()}') AS startMonth,
          firstMessage.senderId AS initiatorId,
          firstMessage.senderName AS initiatorName
        FROM segment_summary summary

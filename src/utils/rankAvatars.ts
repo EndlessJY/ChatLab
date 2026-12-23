@@ -1,4 +1,5 @@
 import { computed, inject, ref, watchEffect, type ComputedRef, type InjectionKey } from 'vue'
+import { resolveBridgeAssetUrl } from '@/services/wechat-bridge'
 
 export type RankAvatarMap = ReadonlyMap<number, string | null>
 export type RankAvatarNameMap = ReadonlyMap<string, string | null>
@@ -146,9 +147,10 @@ export function chartSafeAvatarSrc(
 export function clipAvatarToCircle(src: string, size = CHART_AVATAR_SIZE): Promise<string | null> {
   if (typeof Image === 'undefined' || typeof document === 'undefined') return Promise.resolve(null)
 
+  const resolvedSrc = resolveBridgeAssetUrl(src) ?? src
   return new Promise((resolve) => {
     const image = new Image()
-    if (/^https?:/i.test(src)) image.crossOrigin = 'anonymous'
+    if (/^https?:/i.test(resolvedSrc)) image.crossOrigin = 'anonymous'
 
     image.onload = () => {
       try {
@@ -183,7 +185,7 @@ export function clipAvatarToCircle(src: string, size = CHART_AVATAR_SIZE): Promi
       }
     }
     image.onerror = () => resolve(null)
-    image.src = src
+    image.src = resolvedSrc
   })
 }
 

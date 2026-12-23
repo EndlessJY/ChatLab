@@ -9,6 +9,7 @@ import { useToast } from '@/composables/useToast'
 import { useVirtualizer } from '@tanstack/vue-virtual'
 import { useSessionIndexService, type ChatSessionItem } from '@/services'
 import { getSummaryStrategy } from '@/composables/useUiConfig'
+import { formatDate as formatZonedDayKey, formatWithDayjs } from '@/utils/dateFormat'
 import BatchSummaryModal from './BatchSummaryModal.vue'
 
 // 扁平化列表项类型
@@ -178,16 +179,14 @@ const virtualItems = computed(() => virtualizer.value.getVirtualItems())
 // 总高度
 const totalSize = computed(() => virtualizer.value.getTotalSize())
 
-// 格式化日期
+// 格式化日期（统一按配置时区）
 function formatDate(ts: number): string {
-  const date = new Date(ts * 1000)
-  return date.toLocaleDateString(locale.value, { month: '2-digit', day: '2-digit' })
+  return formatWithDayjs(ts, 'MM/DD')
 }
 
-// 格式化时间
+// 格式化时间（统一按配置时区）
 function formatTime(ts: number): string {
-  const date = new Date(ts * 1000)
-  return date.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
+  return formatWithDayjs(ts, 'HH:mm')
 }
 
 function isSummaryStale(session: ChatSessionItem): boolean {
@@ -198,10 +197,9 @@ function canGenerateSummary(session: ChatSessionItem): boolean {
   return (!session.summary || isSummaryStale(session)) && session.messageCount >= 3
 }
 
-// 获取日期键
+// 获取日期键（统一按配置时区）
 function getDateKey(ts: number): string {
-  const date = new Date(ts * 1000)
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  return formatZonedDayKey(ts)
 }
 
 // 加载会话列表

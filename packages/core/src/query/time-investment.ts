@@ -10,6 +10,7 @@ import {
   type TimeInvestmentSessionRankItem,
 } from '@openchatlab/shared-types'
 import type { DatabaseAdapter } from '../interfaces'
+import { formatZonedDate, getSqlTimeModifier, getZonedDateParts, zonedNextDayMidnightTs } from '../timezone'
 import { resolveOwnerMember } from './contact-queries'
 import { getSessionMeta, isChatSessionDb } from './session-queries'
 
@@ -87,7 +88,7 @@ export function getTimeInvestmentSessionFacts(
   const availableDataYears = (
     db
       .prepare(
-        `SELECT DISTINCT CAST(strftime('%Y', msg.ts, 'unixepoch', 'localtime') AS INTEGER) as year
+        `SELECT DISTINCT CAST(strftime('%Y', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') AS INTEGER) as year
          FROM message msg
          JOIN member m ON msg.sender_id = m.id
          WHERE msg.sender_id = ?
@@ -254,12 +255,9 @@ function splitIntervalsByLocalDay(intervals: TimeInvestmentInterval[]): Map<stri
   for (const interval of intervals) {
     let cursor = interval.startTs
     while (cursor < interval.endTs) {
-      const current = new Date(cursor * 1000)
-      const key = formatLocalDate(current)
-      const nextMidnight = Math.floor(
-        new Date(current.getFullYear(), current.getMonth(), current.getDate() + 1).getTime() / 1000
-      )
-      const segmentEnd = Math.min(interval.endTs, nextMidnight)
+      const key = formatZonedDate(cursor)
+      const nextMidnight = zonedNextDayMidnightTs(cursor)
+      const segmentEnd = Math.min(interval.endTs, Math.max(cursor + 1, nextMidnight))
       result.set(key, (result.get(key) ?? 0) + segmentEnd - cursor)
       cursor = segmentEnd
     }
@@ -283,19 +281,21 @@ function buildMonthlyActivity(
 ): TimeInvestmentActivityPoint[] {
   const estimated = groupDaysByMonth(dailyEstimated)
   const points: TimeInvestmentActivityPoint[] = []
-  const cursor = new Date(range.startTs * 1000)
-  cursor.setDate(1)
-  cursor.setHours(0, 0, 0, 0)
-  const end = new Date(range.endTs * 1000)
-  end.setDate(1)
-  end.setHours(0, 0, 0, 0)
-  while (cursor <= end) {
-    const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`
+  const start = getZonedDateParts(range.startTs)
+  const end = getZonedDateParts(range.endTs)
+  let year = start.year
+  let month = start.month
+  while (year < end.year || (year === end.year && month <= end.month)) {
+    const key = `${year}-${String(month).padStart(2, '0')}`
     points.push({
       key,
       estimatedSeconds: normalizeSeconds(estimated.get(key) ?? 0),
     })
-    cursor.setMonth(cursor.getMonth() + 1)
+    month++
+    if (month > 12) {
+      month = 1
+      year++
+    }
   }
   return points
 }
@@ -371,10 +371,6 @@ function buildCoverage(facts: TimeInvestmentSessionFacts[]): AnnualSummaryCovera
 
 function emptyFacts(kind: Exclude<TimeInvestmentSessionFacts['kind'], 'analyzed'>): TimeInvestmentSessionFacts {
   return { kind, availableDataYears: [] }
-}
-
-function formatLocalDate(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
 function percentage(value: number, total: number): number {

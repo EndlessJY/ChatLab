@@ -7,6 +7,7 @@
 
 import { MessageType, type TimeFilter } from '@openchatlab/shared-types'
 import type { DatabaseAdapter } from '../interfaces'
+import { getSqlTimeModifier } from '../timezone'
 import { buildTimeFilter, buildSystemMessageFilter } from './filters'
 
 export interface MemberActivity {
@@ -105,7 +106,7 @@ export function getTimeRange(db: DatabaseAdapter): { start: number; end: number 
 export function getAvailableYears(db: DatabaseAdapter): number[] {
   const rows = db
     .prepare(
-      `SELECT DISTINCT CAST(strftime('%Y', ts, 'unixepoch', 'localtime') AS INTEGER) as year
+      `SELECT DISTINCT CAST(strftime('%Y', ts, 'unixepoch', '${getSqlTimeModifier()}') AS INTEGER) as year
        FROM message
        ORDER BY year DESC`
     )
@@ -174,7 +175,7 @@ export function getHourlyActivity(db: DatabaseAdapter, filter?: TimeFilter): Hou
   const rows = db
     .prepare(
       `SELECT
-        CAST(strftime('%H', msg.ts, 'unixepoch', 'localtime') AS INTEGER) as hour,
+        CAST(strftime('%H', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') AS INTEGER) as hour,
         COUNT(*) as messageCount
       FROM message msg
       JOIN member m ON msg.sender_id = m.id
@@ -202,7 +203,7 @@ export function getDailyActivity(db: DatabaseAdapter, filter?: TimeFilter): Dail
   return db
     .prepare(
       `SELECT
-        strftime('%Y-%m-%d', msg.ts, 'unixepoch', 'localtime') as date,
+        strftime('%Y-%m-%d', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') as date,
         COUNT(*) as messageCount
       FROM message msg
       JOIN member m ON msg.sender_id = m.id
@@ -225,7 +226,7 @@ export function getDailyOverview(db: DatabaseAdapter, filter?: TimeFilter): Dail
         COUNT(*) FILTER (WHERE type = ${MessageType.EMOJI}) AS emojiCount,
         SUM(chars) AS characterCount
       FROM (
-        SELECT strftime('%Y-%m-%d', msg.ts, 'unixepoch', 'localtime') AS date, msg.type,
+        SELECT strftime('%Y-%m-%d', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') AS date, msg.type,
           CASE WHEN msg.type = ${MessageType.TEXT} THEN COALESCE(LENGTH(msg.content), 0) ELSE 0 END AS chars
         FROM message msg JOIN member m ON msg.sender_id = m.id
         ${buildSystemMessageFilter(clause)}
@@ -247,8 +248,8 @@ export function getWeekdayActivity(db: DatabaseAdapter, filter?: TimeFilter): We
     .prepare(
       `SELECT
         CASE
-          WHEN CAST(strftime('%w', msg.ts, 'unixepoch', 'localtime') AS INTEGER) = 0 THEN 7
-          ELSE CAST(strftime('%w', msg.ts, 'unixepoch', 'localtime') AS INTEGER)
+          WHEN CAST(strftime('%w', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') AS INTEGER) = 0 THEN 7
+          ELSE CAST(strftime('%w', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') AS INTEGER)
         END as weekday,
         COUNT(*) as messageCount
       FROM message msg
@@ -272,8 +273,8 @@ export function getTimeDistribution(db: DatabaseAdapter, filter?: TimeFilter): T
   const rows = db
     .prepare(
       `SELECT
-        (CAST(strftime('%w', msg.ts, 'unixepoch', 'localtime') AS INTEGER) + 6) % 7 AS dayIndex,
-        CAST(strftime('%H', msg.ts, 'unixepoch', 'localtime') AS INTEGER) AS hour,
+        (CAST(strftime('%w', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') AS INTEGER) + 6) % 7 AS dayIndex,
+        CAST(strftime('%H', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') AS INTEGER) AS hour,
         COUNT(*) AS messageCount
       FROM message msg
       JOIN member m ON msg.sender_id = m.id
@@ -325,7 +326,7 @@ export function getMonthlyActivity(db: DatabaseAdapter, filter?: TimeFilter): Mo
   const rows = db
     .prepare(
       `SELECT
-        CAST(strftime('%m', msg.ts, 'unixepoch', 'localtime') AS INTEGER) as month,
+        CAST(strftime('%m', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') AS INTEGER) as month,
         COUNT(*) as messageCount
       FROM message msg
       JOIN member m ON msg.sender_id = m.id
@@ -353,7 +354,7 @@ export function getYearlyActivity(db: DatabaseAdapter, filter?: TimeFilter): Yea
   return db
     .prepare(
       `SELECT
-        CAST(strftime('%Y', msg.ts, 'unixepoch', 'localtime') AS INTEGER) as year,
+        CAST(strftime('%Y', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') AS INTEGER) as year,
         COUNT(*) as messageCount
       FROM message msg
       JOIN member m ON msg.sender_id = m.id
@@ -475,7 +476,7 @@ export function getMemberMonthlyTrend(db: DatabaseAdapter, filter?: TimeFilter):
   return db
     .prepare(
       `SELECT
-        strftime('%Y-%m', msg.ts, 'unixepoch', 'localtime') as month,
+        strftime('%Y-%m', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') as month,
         msg.sender_id as memberId,
         m.account_name as memberName,
         COUNT(*) as count

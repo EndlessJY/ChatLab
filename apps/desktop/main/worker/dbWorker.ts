@@ -11,6 +11,8 @@
 
 import * as path from 'path'
 import { parentPort, workerData } from 'worker_threads'
+import { getActiveTimezone, setActiveTimezone } from '@openchatlab/core'
+import { loadConfig } from '@openchatlab/config'
 import { initDbDir, closeDatabase, closeAllDatabases, getCacheDir, getDbPath } from './core'
 import {
   getDbFileVersion,
@@ -97,6 +99,13 @@ initDbDir(workerData.dbDir, workerData.cacheDir, workerData.tempDir, workerData.
 // 初始化 NLP 词库目录
 if (workerData.nlpDir) {
   initNlpDir(workerData.nlpDir)
+}
+
+try {
+  const initialTz = workerData?.timezone || loadConfig().ui?.timezone || 'Asia/Shanghai'
+  setActiveTimezone(initialTz)
+} catch {
+  setActiveTimezone('Asia/Shanghai')
 }
 
 // ==================== 分析结果缓存 ====================
@@ -252,6 +261,7 @@ const syncHandlers: Record<string, (payload: any) => any> = {
 
   // 深度搜索（LIKE 子串匹配）
   deepSearchMessages: (p) => deepSearchMessages(p.sessionId, p.keywords, p.filter, p.limit, p.offset, p.senderId),
+  setTimezone: (p) => setActiveTimezone(p.timezone),
 }
 
 // 异步消息处理器（流式操作）
@@ -304,7 +314,7 @@ parentPort?.on('message', async (message: WorkerMessage) => {
     const queryCacheDir = getQueryCacheDir()
     if (queryCacheDir && CACHEABLE_QUERIES.has(type) && payload.sessionId) {
       const cacheKey = buildAnalysisCacheKey(type, payload)
-      const version = `${APP_VERSION}|${getDbFileVersion(getDbPath(payload.sessionId))}`
+      const version = `${APP_VERSION}|${getDbFileVersion(getDbPath(payload.sessionId))}|tz:${getActiveTimezone()}`
       const result = getOrComputeAnalysisCache(payload.sessionId, cacheKey, queryCacheDir, version, () =>
         syncHandler(payload)
       )

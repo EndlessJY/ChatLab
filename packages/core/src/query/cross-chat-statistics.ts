@@ -1,4 +1,5 @@
 import type { DatabaseAdapter } from '../interfaces'
+import { getSqlTimeModifier } from '../timezone'
 import { nonSystemMessageCondition } from './contact-queries'
 
 export interface CrossChatStatisticsQueryOptions {
@@ -43,7 +44,7 @@ export function getCrossChatSessionActivityFacts(
     .prepare(
       `SELECT
          COUNT(*) as totalMessages,
-         COUNT(DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', 'localtime')) as activeDays,
+         COUNT(DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', '${getSqlTimeModifier()}')) as activeDays,
          COUNT(DISTINCT msg.sender_id) as activeMembers,
          MIN(msg.ts) as firstMessageTs,
          MAX(msg.ts) as lastMessageTs
@@ -68,8 +69,8 @@ export function getCrossChatSessionActivityFacts(
          m.platform_id as platformId,
          COALESCE(m.group_nickname, m.account_name, m.platform_id) as memberName,
          COUNT(*) as messageCount,
-         COUNT(DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', 'localtime')) as activeDays,
-         GROUP_CONCAT(DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', 'localtime')) as activeDayKeys,
+         COUNT(DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', '${getSqlTimeModifier()}')) as activeDays,
+         GROUP_CONCAT(DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', '${getSqlTimeModifier()}')) as activeDayKeys,
          MIN(msg.ts) as firstMessageTs,
          MAX(msg.ts) as lastMessageTs
        FROM message msg
@@ -97,7 +98,7 @@ export function getCrossChatSessionActivityFacts(
   const activeDayKeys = (
     db
       .prepare(
-        `SELECT DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', 'localtime') as activeDay
+        `SELECT DISTINCT strftime('%Y-%m-%d', msg.ts, 'unixepoch', '${getSqlTimeModifier()}') as activeDay
          FROM message msg
          JOIN member m ON msg.sender_id = m.id
          WHERE ${messageCondition}${timeFilter.sql}

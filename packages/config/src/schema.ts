@@ -41,6 +41,7 @@ export const uiConfigSchema = z
     default_session_tab_override: z.literal('memory').optional(),
     session_gap_threshold: z.number().int().min(60).max(86400).default(1800),
     summary_strategy: z.enum(['brief', 'standard']).default('standard'),
+    timezone: z.string().default('Asia/Shanghai'),
   })
   .transform(({ default_session_tab_override, ...config }) => ({
     ...config,

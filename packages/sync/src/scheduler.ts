@@ -45,10 +45,16 @@ function startTimer(ds: DataSource, skipInitialPull = false): void {
     })
   }
 
+  let active = true
   const timer = setInterval(() => {
+    if (!active || timers.get(ds.id) !== timer) {
+      clearInterval(timer)
+      return
+    }
     try {
       const current = _dsManager.loadAll().find((s) => s.id === ds.id)
       if (!current || !canSchedule(current)) {
+        active = false
         stopTimer(ds.id)
         return
       }
@@ -56,6 +62,7 @@ function startTimer(ds: DataSource, skipInitialPull = false): void {
         _logger.error('[Pull] Scheduled pull failed', err)
       })
     } catch (err) {
+      active = false
       stopTimer(ds.id)
       _logger.error('[Pull] Scheduled pull stopped because data source config could not be loaded', err)
     }

@@ -63,7 +63,7 @@ async function findAvailablePortWithReservation(
       done({ ok: false, errorCode: error?.code || 'UNKNOWN' })
     })
 
-    server.listen(port, () => {
+    server.listen(port, '127.0.0.1', () => {
       done({ ok: true, port, reservationServer: server })
     })
 

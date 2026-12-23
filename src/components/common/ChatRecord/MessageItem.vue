@@ -3,13 +3,20 @@
  * 单条消息展示组件 - 气泡样式
  * 支持 Owner 消息显示在右侧（类似聊天界面）
  */
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { analyzeMessyContent } from './messy-content'
 import type { ChatRecordMessage } from './types'
 import { chatTopicColorStyle } from './topic-highlight'
 import { useSessionStore } from '@/stores/session'
+import WeChatRichMediaContent from '@/components/wechat/WeChatRichMediaContent.vue'
+import {
+  ensureWeChatEmojiMap,
+  loadSessionBridgeContext,
+  renderWeChatEmojiHtml,
+  resolveBridgeAssetUrl,
+} from '@/services/wechat-bridge'
 
 const { t } = useI18n()
 
@@ -31,6 +38,23 @@ const emit = defineEmits<{
 }>()
 
 const sessionStore = useSessionStore()
+
+const avatarFailed = ref(false)
+const resolvedAvatarUrl = computed(() => resolveBridgeAssetUrl(props.message.senderAvatar))
+
+watch(
+  () => props.message.senderAvatar,
+  () => {
+    avatarFailed.value = false
+  }
+)
+
+onMounted(() => {
+  void ensureWeChatEmojiMap()
+  if (sessionStore.currentSessionId) {
+    void loadSessionBridgeContext(sessionStore.currentSessionId)
+  }
+})
 
 // 判断当前消息是否是 Owner 发送的
 const isOwner = computed(() => {
@@ -162,15 +186,18 @@ function escapeHtml(content: string): string {
   })
 }
 
-// 高亮关键词
+// 高亮关键词并渲染微信原版表情
 function highlightContent(content: string): string {
   const escapedContent = escapeHtml(content)
   const escapedKeywords = props.highlightKeywords?.map((keyword) => escapeHtml(keyword)).filter(Boolean) ?? []
-  if (!escapedKeywords.length || !escapedContent) return escapedContent
-
-  const pattern = escapedKeywords.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
-  const regex = new RegExp(`(${pattern})`, 'gi')
-  return escapedContent.replace(regex, `<mark class="${HIGHLIGHT_MARK_CLASS}">$1</mark>`)
+  const highlighted =
+    escapedKeywords.length && escapedContent
+      ? escapedContent.replace(
+          new RegExp(`(${escapedKeywords.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi'),
+          `<mark class="${HIGHLIGHT_MARK_CLASS}">$1</mark>`
+        )
+      : escapedContent
+  return renderWeChatEmojiHtml(highlighted)
 }
 </script>
 
@@ -184,13 +211,14 @@ function highlightContent(content: string): string {
       <!-- 头像 -->
       <div
         class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-medium text-white overflow-hidden"
-        :class="message.senderAvatar ? '' : avatarColor"
+        :class="resolvedAvatarUrl && !avatarFailed ? '' : avatarColor"
       >
         <img
-          v-if="message.senderAvatar"
-          :src="message.senderAvatar"
+          v-if="resolvedAvatarUrl && !avatarFailed"
+          :src="resolvedAvatarUrl"
           :alt="message.senderName"
           class="h-full w-full object-cover"
+          @error="avatarFailed = true"
         />
         <span v-else>{{ avatarLetter }}</span>
       </div>
@@ -230,6 +258,14 @@ function highlightContent(content: string): string {
             <p
               class="chat-record-message-content whitespace-pre-wrap break-all text-sm text-gray-700 dark:text-gray-200"
               v-html="highlightContent(visibleMessageContent)"
+            />
+            <WeChatRichMediaContent
+              v-if="sessionStore.currentSessionId"
+              :session-id="sessionStore.currentSessionId"
+              :message-id="message.id"
+              :message-type="message.type"
+              :platform-message-id="message.platformMessageId"
+              :content="message.content"
             />
             <ul
               v-if="contentAnalysis.linkUrls.length"

@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useSessionStore } from '@/stores/session'
 import { useConnectorStore } from '@/stores/connectors'
 import { getChatlabSiteLocalePath } from '@/utils/chatlabSiteLocale'
+import { IS_ELECTRON } from '@/utils/platform'
 import logoSvg from '@/assets/images/logo.svg'
 import LanguageSelectModal from '@/components/home/LanguageSelectModal.vue'
 import AgreementModal from '@/components/home/AgreementModal.vue'
@@ -14,6 +15,7 @@ import ConnectorPanel from '@/components/common/Settings/API/ConnectorPanel.vue'
 import ImportTabSelector, { type ImportTab } from './components/import/ImportTabSelector.vue'
 import ApiImportCard from './components/import/ApiImportCard.vue'
 import CliImportCard from './components/import/CliImportCard.vue'
+import WeChatDirectSyncTab from '@/components/wechat/WeChatDirectSyncTab.vue'
 import ChangelogModal from '@/components/home/ChangelogModal.vue'
 import HomeFooter from '@/components/home/HomeFooter.vue'
 import DemoImportButton from '@/components/home/DemoImportButton.vue'
@@ -23,7 +25,8 @@ const { t, locale } = useI18n()
 const sessionStore = useSessionStore()
 const connectorStore = useConnectorStore()
 const connectors = ref<InstanceType<typeof ConnectorPanel>>()
-const activeTab = ref<ImportTab>('file')
+const showWeChatDirect = IS_ELECTRON
+const activeTab = ref<ImportTab>(showWeChatDirect ? 'wechat' : 'file')
 const showConnectors = computed(() => connectorStore.installed.length > 0)
 // Uninstalled connectors can retain their subscriptions, but must not light up the tab.
 const connectorSyncError = computed(() =>
@@ -125,25 +128,33 @@ const tutorialExportUrl = computed(() => {
     <!-- 顶部窗口拖拽区域，固定 50px，覆盖应用最上方 -->
     <div class="absolute left-0 right-0 top-0 z-10 h-[50px]" style="-webkit-app-region: drag" />
     <!-- Content Container -->
-    <div class="relative h-full w-full overflow-y-auto">
-      <div class="flex min-h-full w-full flex-col items-center justify-center px-4 py-12">
+    <div class="relative flex h-full w-full flex-col overflow-y-auto">
+      <div
+        class="flex w-full flex-1 flex-col items-center px-4"
+        :class="activeTab === 'wechat' ? 'justify-start pt-10 pb-4' : 'justify-center py-12'"
+      >
         <!-- Hero Section -->
         <div
-          class="relative xl:mb-6 mb-4 flex items-center justify-center gap-4 select-none transition-all duration-700 ease-out"
+          class="relative mb-4 flex items-center justify-center gap-4 select-none transition-all duration-700 ease-out xl:mb-5"
           :class="isMounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'"
         >
-          <img :src="logoSvg" alt="ChatLab" class="h-10 w-10 select-none pointer-events-none" />
-          <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white leading-none">
+          <img :src="logoSvg" alt="ChatLab+" class="h-9 w-9 select-none pointer-events-none" />
+          <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none xl:text-3xl">
             {{ t('home.tagline') }}
           </h1>
         </div>
 
         <!-- 导入方式切换栏 -->
         <div
-          class="mb-6 w-full transition-all duration-700 ease-out delay-100"
+          class="mb-5 w-full transition-all duration-700 ease-out delay-100"
           :class="isMounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'"
         >
-          <ImportTabSelector v-model="activeTab" :show-connectors="showConnectors" :sync-error="connectorSyncError" />
+          <ImportTabSelector
+            v-model="activeTab"
+            :show-connectors="showConnectors"
+            :show-we-chat-direct="showWeChatDirect"
+            :sync-error="connectorSyncError"
+          />
         </div>
 
         <!-- Reserve the file import area's height so shorter cards don't move the tab bar. -->
@@ -152,6 +163,11 @@ const tutorialExportUrl = computed(() => {
             class="w-full transition-all duration-700 ease-out delay-200"
             :class="isMounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'"
           >
+            <!-- 微信本地直连与增量导入（唯一入口；使用 v-show 保活，切换 Tab 零重新加载） -->
+            <div v-if="showWeChatDirect" v-show="activeTab === 'wechat'" class="mx-auto w-full max-w-4xl">
+              <WeChatDirectSyncTab />
+            </div>
+
             <!-- 文件导入区域 -->
             <ImportArea v-if="activeTab === 'file'" :backend-features="true" />
 
@@ -166,6 +182,7 @@ const tutorialExportUrl = computed(() => {
           </div>
 
           <div
+            v-if="activeTab !== 'wechat'"
             class="mt-6 flex items-center gap-3 transition-all duration-700 ease-out delay-300"
             :class="isMounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'"
           >
@@ -177,8 +194,13 @@ const tutorialExportUrl = computed(() => {
         </div>
       </div>
 
-      <!-- Footer - 固定在底部 -->
-      <HomeFooter :remote-config-enabled="true" @open-changelog="openChangelog" @open-terms="openTerms" />
+      <!-- Footer - 文档流底部，永不遮挡列表内容 -->
+      <HomeFooter
+        :remote-config-enabled="true"
+        :inline="true"
+        @open-changelog="openChangelog"
+        @open-terms="openTerms"
+      />
     </div>
 
     <!-- 新用户语言选择弹窗 -->

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { createLazyAvatarObserver } from './lazy-avatar'
+import { resolveBridgeAssetUrl } from '@/services/wechat-bridge'
 
 type AvatarClass = string | Record<string, boolean> | Array<string | Record<string, boolean>>
 
@@ -26,9 +27,11 @@ const props = withDefaults(
 
 const avatarRoot = ref<HTMLElement | null>(null)
 const shouldLoadImage = ref(false)
+const imageFailed = ref(false)
 let stopObserving: (() => void) | null = null
 
-const hasAvatar = computed(() => Boolean(props.src))
+const resolvedSrc = computed(() => resolveBridgeAssetUrl(props.src))
+const hasAvatar = computed(() => Boolean(resolvedSrc.value) && !imageFailed.value)
 const fallbackText = computed(() => props.text || props.alt.trim().slice(0, 1))
 
 function cleanupObserver() {
@@ -39,8 +42,9 @@ function cleanupObserver() {
 function startObserver() {
   cleanupObserver()
   shouldLoadImage.value = false
+  imageFailed.value = false
 
-  if (!props.src || !avatarRoot.value) return
+  if (!resolvedSrc.value || !avatarRoot.value) return
 
   stopObserving = createLazyAvatarObserver(
     avatarRoot.value,
@@ -69,11 +73,12 @@ onBeforeUnmount(cleanupObserver)
   <div ref="avatarRoot" :class="rootClass">
     <img
       v-if="hasAvatar && shouldLoadImage"
-      :src="src!"
+      :src="resolvedSrc!"
       :alt="alt"
       :class="imageClass"
       loading="lazy"
       decoding="async"
+      @error="imageFailed = true"
     />
     <div v-else :class="fallbackClass">
       {{ fallbackText }}
