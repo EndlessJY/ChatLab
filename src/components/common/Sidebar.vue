@@ -483,7 +483,7 @@ function getAvatarColorClass(session: AnalysisSession, isActive: boolean) {
         style="-webkit-app-region: drag"
       >
         <div v-if="!isCollapsed" class="ml-2 flex items-center">
-          <img :src="logoSvg" alt="ChatLab" class="h-6 w-6 select-none pointer-events-none" />
+          <img :src="logoSvg" alt="ChatLab+" class="h-6 w-6 select-none pointer-events-none" />
           <div class="ml-2 flex items-baseline gap-2">
             <div class="text-xl font-black tracking-tight text-pink-500">
               {{ t('layout.brand') }}<span class="ml-0.5 text-emerald-500">+</span>
@@ -505,7 +505,7 @@ function getAvatarColorClass(session: AnalysisSession, isActive: boolean) {
           :accessible-label="t(isCollapsed ? 'common.expandSidebar' : 'common.collapseSidebar')"
           @click="toggleSidebar"
         >
-          <img :src="logoSvg" alt="ChatLab" class="size-5 select-none pointer-events-none group-hover:hidden" />
+          <img :src="logoSvg" alt="ChatLab+" class="size-5 select-none pointer-events-none group-hover:hidden" />
           <UIcon name="i-lucide-panel-right-open" class="size-4 hidden scale-x-[-1] group-hover:block" />
         </SidebarCollapseButton>
       </div>

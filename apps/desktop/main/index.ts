@@ -88,7 +88,7 @@ class MainProcess {
       } catch (error) {
         console.error('[Main] Internal API Server failed to start:', error)
         dialog.showErrorBox(
-          'ChatLab Internal Server Error',
+          'ChatLab+ Internal Server Error',
           `Internal API Server failed to start. The application cannot continue.\n\n${
             error instanceof Error ? error.message : String(error)
           }`

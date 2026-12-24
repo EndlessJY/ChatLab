@@ -7,7 +7,7 @@
   "exportGuide": "How to export chat history",
   "unsupported": {
     "title": "This browser cannot run the local edition",
-    "description": "Use the latest Chrome, Edge, or another OPFS-capable browser, and open ChatLab through localhost or HTTPS.",
+    "description": "Use the latest Chrome, Edge, or another OPFS-capable browser, and open ChatLab+ through localhost or HTTPS.",
     "missing": "Missing capabilities: {capabilities}"
   },
   "error": {

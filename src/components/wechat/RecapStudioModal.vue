@@ -476,7 +476,7 @@ onBeforeUnmount(stopAiPolling)
               年度记忆画册 · AI 精读与端到端加密分享工作台
             </h2>
             <p class="text-xs text-gray-500">
-              {{ effectiveSelfName }} 与 {{ effectivePeerName }} · 同源 ChatLab 7 大统计口径 · 时区
+              {{ effectiveSelfName }} 与 {{ effectivePeerName }} · 同源 ChatLab+ 7 大统计口径 · 时区
               {{ settingsStore.timezone }}
             </p>
           </div>
@@ -652,7 +652,7 @@ onBeforeUnmount(stopAiPolling)
                     {{
                       aiProvider === 'agy_cli'
                         ? `本机 agy CLI（主模型 ${aiMainModel} · 分段 ${aiMapModel}）`
-                        : 'ChatLab 默认模型'
+                        : 'ChatLab+ 默认模型'
                     }}
                   </strong>
                 </span>

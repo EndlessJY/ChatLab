@@ -9,6 +9,7 @@ import { useLayoutStore } from '@/stores/layout'
 import { useAuthStore } from '@/stores/auth'
 import { usePlatformService } from '@/services'
 import { IS_ELECTRON } from '@/utils/platform'
+import logoSvg from '@/assets/images/logo.svg'
 
 const { t } = useI18n()
 const toast = useToast()
@@ -102,13 +103,9 @@ onMounted(() => {
       <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <div
-              class="flex h-12 w-12 items-center justify-center rounded-xl bg-linear-to-br from-pink-500 to-pink-600"
-            >
-              <UIcon name="i-heroicons-chat-bubble-left-right" class="h-6 w-6 text-white" />
-            </div>
+            <img :src="logoSvg" alt="ChatLab+" class="h-12 w-12 rounded-xl select-none" />
             <div>
-              <p class="text-sm font-semibold text-gray-900 dark:text-white">ChatLab</p>
+              <p class="text-sm font-semibold text-gray-900 dark:text-white">ChatLab+</p>
               <p class="text-xs text-gray-500 dark:text-gray-400">{{ t('settings.about.description') }}</p>
               <p class="mt-1 text-xs text-gray-400">{{ t('settings.about.version') }} {{ appVersion }}</p>
             </div>

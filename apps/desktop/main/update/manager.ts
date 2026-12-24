@@ -17,7 +17,7 @@ import {
 type AppWithQuitFlag = typeof app & { isQuiting?: boolean }
 
 const appWithQuitFlag = app as AppWithQuitFlag
-const OFFICIAL_RELEASES_URL = 'https://github.com/ChatLab/ChatLab/releases'
+const OFFICIAL_RELEASES_URL = 'https://github.com/EndlessJY/ChatLab/releases'
 
 let isFirstShow = true
 let isManualCheck = false

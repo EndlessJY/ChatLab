@@ -26,7 +26,7 @@
     "install": "インストール",
     "installed": "インストール済み",
     "once": "今回のみインポート",
-    "runtime": "ChatLab の起動中のみ自動で同期します。",
+    "runtime": "ChatLab+ の起動中のみ自動で同期します。",
     "edit": "チャットと間隔",
     "pending": "同期待ち",
     "cancelSync": "同期をキャンセル",
@@ -36,14 +36,14 @@
     "next": "次へ",
     "failed": "コネクターの操作に失敗しました。もう一度お試しください。",
     "errors": {
-      "LOCAL_ONLY": "コネクターのインストールや削除は、ChatLab を実行中の端末で行ってください。",
+      "LOCAL_ONLY": "コネクターのインストールや削除は、ChatLab+ を実行中の端末で行ってください。",
       "ALREADY_INSTALLED": "インストール済みです。",
       "ALREADY_CONNECTED": "接続済みです。「同期を管理」でチャットを変更してください。",
       "INVALID_PACKAGE": "有効な .clb-plugin ファイルを選択してください。",
       "INVALID_MANIFEST": "マニフェストを読み込めません。",
       "PACKAGE_CHANGED": "ファイルが変更されました。確認して再接続してください。",
       "UNSUPPORTED_PLATFORM": "このシステムでは利用できません。",
-      "UNSUPPORTED_VERSION": "ChatLab を更新してください。",
+      "UNSUPPORTED_VERSION": "ChatLab+ を更新してください。",
       "CONFIG_INVALID": "設定と選択したチャットを確認してください。",
       "SETUP_EXPIRED": "期限が切れました。再接続してください。",
       "AUTH_REQUIRED": "再認証してください。",
@@ -71,7 +71,7 @@
     "storage": "ストレージ管理",
     "security": "セキュリティ",
     "sessionManage": "セッションインデックス",
-    "about": "ChatLabについて",
+    "about": "ChatLab+について",
     "api": "オートメーション",
     "apiSubTabs": {
       "autoSync": "自動同期",
@@ -107,7 +107,7 @@
     },
     "autoLaunch": {
       "openAtLogin": "ログイン時に自動起動",
-      "openAtLoginDesc": "システム起動時に ChatLab を自動的に実行します",
+      "openAtLoginDesc": "システム起動時に ChatLab+ を自動的に実行します",
       "devModeHint": "開発モードでは利用できません"
     },
     "closeBehavior": {
@@ -250,7 +250,7 @@
   },
   "storage": {
     "title": "ローカルストレージ管理",
-    "description": "ChatLab がローカルに保存したデータファイルを管理します",
+    "description": "ChatLab+ がローカルに保存したデータファイルを管理します",
     "dataLocation": {
       "title": "データディレクトリの場所",
       "description": "チャットデータベースとベクトルインデックスの保存先をカスタマイズ",
@@ -467,7 +467,7 @@
     }
   },
   "about": {
-    "title": "ChatLabについて",
+    "title": "ChatLab+について",
     "description": "ローカルで動くチャット履歴分析ツール。SQL と AI Agent で会話を振り返れます。",
     "version": "バージョン",
     "checkUpdate": "アップデートを確認",
@@ -607,7 +607,7 @@
     },
     "dataSources": {
       "title": "データソース",
-      "desc": "外部データソースの URL を設定すると、ChatLab が指定間隔で自動的にチャットデータを取得・インポートします。",
+      "desc": "外部データソースの URL を設定すると、ChatLab+ が指定間隔で自動的にチャットデータを取得・インポートします。",
       "empty": "データソースなし",
       "disabled": "一時停止中",
       "every": "",
@@ -666,7 +666,7 @@
     },
     "usage": {
       "title": "使用ガイド",
-      "desc": "サービスを有効にすると、外部ツールが API 経由でデータを照会したり、ChatLab にチャット記録をプッシュしたりできます。すべてのリクエストに Bearer Token 認証が必要です。",
+      "desc": "サービスを有効にすると、外部ツールが API 経由でデータを照会したり、ChatLab+ にチャット記録をプッシュしたりできます。すべてのリクエストに Bearer Token 認証が必要です。",
       "authHint": "ヘッダー例：",
       "docLink": "API ドキュメントを見る"
     }
@@ -703,7 +703,7 @@
   "security": {
     "lock": {
       "title": "アプリロック",
-      "desc": "4桁のPINでChatLabを保護します",
+      "desc": "4桁のPINでChatLab+を保護します",
       "statusOn": "有効",
       "statusOff": "無効",
       "disableBtn": "アプリロックを無効にする",
@@ -728,7 +728,7 @@
       "startupLabel": "起動時にロック解除を要求"
     },
     "lockScreen": {
-      "titleLocked": "ChatLab はロックされています",
+      "titleLocked": "ChatLab+ はロックされています",
       "placeholderPassword": "4桁のPINを入力",
       "btnUnlock": "ロック解除",
       "verifying": "検証中...",

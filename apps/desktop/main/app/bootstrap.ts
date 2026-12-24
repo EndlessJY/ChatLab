@@ -60,8 +60,8 @@ export async function prepareDesktopRuntime(isTestMode: boolean): Promise<boolea
     }
 
     dialog.showErrorBox(
-      'ChatLab Data Directory Incompatible',
-      `ChatLab cannot open this data directory with the current desktop version.\n\n${
+      'ChatLab+ Data Directory Incompatible',
+      `ChatLab+ cannot open this data directory with the current desktop version.\n\n${
         error instanceof Error ? error.message : String(error)
       }`
     )
@@ -93,8 +93,8 @@ export async function prepareDesktopRuntime(isTestMode: boolean): Promise<boolea
   } catch (error) {
     console.error('[Main] Database schema migration failed:', error)
     dialog.showErrorBox(
-      'ChatLab Database Migration Failed',
-      `ChatLab cannot start because database migration did not complete safely.\n\n${
+      'ChatLab+ Database Migration Failed',
+      `ChatLab+ cannot start because database migration did not complete safely.\n\n${
         error instanceof Error ? error.message : String(error)
       }`
     )

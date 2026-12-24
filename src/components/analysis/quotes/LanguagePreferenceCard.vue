@@ -450,7 +450,7 @@ onUnmounted(() => {
       >
         <div class="flex items-center gap-1.5">
           <UIcon name="i-heroicons-chat-bubble-left-right-solid" class="h-3.5 w-3.5" />
-          <span class="text-[10px] font-bold uppercase tracking-wider">ChatLab</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider">ChatLab+</span>
         </div>
         <span class="text-[9px] font-medium uppercase tracking-widest">
           {{ t('quotes.languagePreference.card.watermark') }}

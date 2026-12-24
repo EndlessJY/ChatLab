@@ -12,7 +12,7 @@ export function ensureWindowsTray(win: BrowserWindow, onQuit: () => void): void 
 
   if (!tray) {
     tray = new Tray(resolveTrayIconPath())
-    tray.setToolTip('ChatLab')
+    tray.setToolTip('ChatLab+')
     tray.on('click', restoreMainWindow)
   }
 

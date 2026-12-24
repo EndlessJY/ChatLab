@@ -55,7 +55,7 @@ export function switchToGitHubUpdateSource(): void {
   currentSource = 'github'
   autoUpdater.setFeedURL({
     provider: 'github',
-    owner: 'ChatLab',
+    owner: 'EndlessJY',
     repo: 'ChatLab',
   })
   logger.info('[Update] Switched to GitHub fallback source')

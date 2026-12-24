@@ -26,7 +26,7 @@
     "install": "確認安裝",
     "installed": "已安裝",
     "once": "僅匯入一次",
-    "runtime": "僅在 ChatLab 執行時自動同步。",
+    "runtime": "僅在 ChatLab+ 執行時自動同步。",
     "edit": "對話與頻率",
     "pending": "等待同步",
     "cancelSync": "取消同步",
@@ -36,14 +36,14 @@
     "next": "下一步",
     "failed": "連接器操作失敗，請重試",
     "errors": {
-      "LOCAL_ONLY": "請在執行 ChatLab 的裝置上安裝或解除安裝連接器",
+      "LOCAL_ONLY": "請在執行 ChatLab+ 的裝置上安裝或解除安裝連接器",
       "ALREADY_INSTALLED": "已安裝此連接器",
       "ALREADY_CONNECTED": "該帳號已連接，請在管理同步中修改對話",
       "INVALID_PACKAGE": "請選擇有效的 .clb-plugin 檔案",
       "INVALID_MANIFEST": "無法讀取連接器資訊清單",
       "PACKAGE_CHANGED": "連接器檔案已變更，請重新確認並連接帳號",
       "UNSUPPORTED_PLATFORM": "目前系統不支援此連接器",
-      "UNSUPPORTED_VERSION": "請先更新 ChatLab",
+      "UNSUPPORTED_VERSION": "請先更新 ChatLab+",
       "CONFIG_INVALID": "請檢查帳號設定與所選對話",
       "SETUP_EXPIRED": "連線已過期，請重新連接",
       "AUTH_REQUIRED": "請重新授權帳號",
@@ -71,7 +71,7 @@
     "storage": "儲存管理",
     "security": "安全",
     "sessionManage": "會話索引",
-    "about": "關於 ChatLab",
+    "about": "關於 ChatLab+",
     "api": "自動化",
     "apiSubTabs": {
       "autoSync": "自動同步",
@@ -107,7 +107,7 @@
     },
     "autoLaunch": {
       "openAtLogin": "開機自動啟動",
-      "openAtLoginDesc": "系統啟動時自動執行 ChatLab",
+      "openAtLoginDesc": "系統啟動時自動執行 ChatLab+",
       "devModeHint": "開發模式下不可用"
     },
     "closeBehavior": {
@@ -250,7 +250,7 @@
   },
   "storage": {
     "title": "本機儲存管理",
-    "description": "管理 ChatLab 在本機儲存的資料檔案",
+    "description": "管理 ChatLab+ 在本機儲存的資料檔案",
     "dataLocation": {
       "title": "資料目錄位置",
       "description": "自訂聊天資料庫與向量庫的存放位置",
@@ -467,7 +467,7 @@
     }
   },
   "about": {
-    "title": "關於 ChatLab",
+    "title": "關於 ChatLab+",
     "description": "在本機運作的聊天紀錄分析工具，透過 SQL 和 AI Agent 幫你回顧社交記憶。",
     "version": "版本",
     "checkUpdate": "檢查更新",
@@ -607,7 +607,7 @@
     },
     "dataSources": {
       "title": "資料來源",
-      "desc": "設定外部資料來源 URL，ChatLab 將按設定間隔自動拉取並匯入聊天資料。",
+      "desc": "設定外部資料來源 URL，ChatLab+ 將按設定間隔自動拉取並匯入聊天資料。",
       "empty": "暫無資料來源",
       "disabled": "已暫停",
       "every": "每",
@@ -666,7 +666,7 @@
     },
     "usage": {
       "title": "使用說明",
-      "desc": "啟用服務後，外部工具可透過 API 查詢資料，或向 ChatLab 推送聊天記錄。所有請求需攜帶 Bearer Token 認證。",
+      "desc": "啟用服務後，外部工具可透過 API 查詢資料，或向 ChatLab+ 推送聊天記錄。所有請求需攜帶 Bearer Token 認證。",
       "authHint": "請求標頭範例：",
       "docLink": "查看完整 API 文件"
     }
@@ -703,7 +703,7 @@
   "security": {
     "lock": {
       "title": "應用鎖",
-      "desc": "使用 4 位數字密碼保護 ChatLab",
+      "desc": "使用 4 位數字密碼保護 ChatLab+",
       "statusOn": "已開啟",
       "statusOff": "未開啟",
       "disableBtn": "關閉應用鎖",
@@ -728,7 +728,7 @@
       "startupLabel": "啟動時要求解鎖"
     },
     "lockScreen": {
-      "titleLocked": "ChatLab 已鎖定",
+      "titleLocked": "ChatLab+ 已鎖定",
       "placeholderPassword": "輸入 4 位數字密碼",
       "btnUnlock": "解鎖",
       "verifying": "驗證中...",

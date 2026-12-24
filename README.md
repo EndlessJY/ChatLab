@@ -1,6 +1,8 @@
 <div align="center">
-
-# ChatLab+
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="./public/images/banner-light.png">
+    <img src="./public/images/banner.png" alt="ChatLab+" title="ChatLab+" width="680" />
+  </picture>
 
 **本地优先的聊天记录深度分析与年度记忆画册桌面端**
 

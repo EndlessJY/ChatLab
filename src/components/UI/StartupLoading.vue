@@ -47,7 +47,7 @@ onBeforeUnmount(() => {
     :style="animationStyle"
     role="status"
     aria-live="polite"
-    aria-label="ChatLab"
+    aria-label="ChatLab+"
   >
     <div class="startup-loader__stage">
       <div class="startup-loader__glow" aria-hidden="true"></div>
@@ -56,7 +56,7 @@ onBeforeUnmount(() => {
           <img :src="logoSvg" alt="" class="startup-loader__logo" />
         </span>
         <span class="startup-loader__name text-gray-900 dark:text-white" @animationend="completeAnimation">
-          ChatLab
+          ChatLab+
         </span>
       </div>
       <span v-if="waiting" class="startup-loader__waiting" aria-hidden="true"></span>

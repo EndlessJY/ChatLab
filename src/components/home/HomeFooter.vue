@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { CHATLAB_SITE_BASE, getChatlabSiteLocalePath, getChatlabSiteLangQuery } from '@/utils/chatlabSiteLocale'
+import { CHATLAB_SITE_BASE, getChatlabSiteLocalePath } from '@/utils/chatlabSiteLocale'
 import { IS_ELECTRON } from '@/utils/platform'
 import { usePlatformService } from '@/services'
 import { filterHomeFooterLinks, resolveHomeFooterConfigSource } from './home-footer-config'
@@ -50,16 +50,16 @@ interface FooterLink {
 function getDefaultLinks(): FooterLink[] {
   return [
     {
-      id: 'website',
-      icon: 'i-heroicons-globe-alt',
-      title: t('home.footer.website'),
-      url: `https://chatlab.fun${getChatlabSiteLangQuery(locale.value)}`,
-    },
-    {
       id: 'github',
       icon: 'i-simple-icons-github',
-      title: 'Github',
-      url: 'https://github.com/ChatLab/ChatLab',
+      title: 'GitHub',
+      url: 'https://github.com/EndlessJY/ChatLab',
+    },
+    {
+      id: 'releases',
+      icon: 'i-heroicons-arrow-down-tray',
+      title: 'Releases',
+      url: 'https://github.com/EndlessJY/ChatLab/releases',
     },
     {
       id: 'terms',

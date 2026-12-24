@@ -1,9 +1,9 @@
 {
   "name": "@openchatlab/desktop",
   "version": "0.0.0",
-  "productName": "ChatLab",
+  "productName": "ChatLab+",
   "private": true,
-  "description": "ChatLab Desktop — Electron 桌面客户端",
+  "description": "ChatLab+ Desktop — 本地优先的 AI 聊天记录分析与微信 4.x 直连桌面端",
   "main": "./out/main/index.js",
   "scripts": {
     "ensure-native": "node scripts/ensure-native.mjs",

@@ -111,7 +111,7 @@ onMounted(() => {
             v-model="aiProvider"
             :items="[
               { label: '本机 agy CLI（推荐，免配置 API Key）', value: 'agy_cli' },
-              { label: '复用上方 ChatLab 默认模型', value: 'chatlab_llm' },
+              { label: '复用上方 ChatLab+ 默认模型', value: 'chatlab_llm' },
             ]"
             :ui="{ content: 'z-[200]' }"
             class="w-full"

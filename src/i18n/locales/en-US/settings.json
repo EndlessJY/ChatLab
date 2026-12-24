@@ -26,7 +26,7 @@
     "install": "Install",
     "installed": "Installed",
     "once": "Import once",
-    "runtime": "Automatic sync runs only while ChatLab is running.",
+    "runtime": "Automatic sync runs only while ChatLab+ is running.",
     "edit": "Chats and frequency",
     "pending": "Pending",
     "cancelSync": "Cancel sync",
@@ -36,14 +36,14 @@
     "next": "Next",
     "failed": "Connector operation failed. Try again.",
     "errors": {
-      "LOCAL_ONLY": "Install or uninstall connectors on the device running ChatLab.",
+      "LOCAL_ONLY": "Install or uninstall connectors on the device running ChatLab+.",
       "ALREADY_INSTALLED": "Connector already installed.",
       "ALREADY_CONNECTED": "Account already connected. Edit chats in Manage sync.",
       "INVALID_PACKAGE": "Select a valid .clb-plugin file.",
       "INVALID_MANIFEST": "Invalid connector manifest.",
       "PACKAGE_CHANGED": "Connector files changed. Review the package and reconnect.",
       "UNSUPPORTED_PLATFORM": "Not supported on this system.",
-      "UNSUPPORTED_VERSION": "Update ChatLab first.",
+      "UNSUPPORTED_VERSION": "Update ChatLab+ first.",
       "CONFIG_INVALID": "Check the account settings and selected chats.",
       "SETUP_EXPIRED": "Setup expired. Reconnect the account.",
       "AUTH_REQUIRED": "Authorize the account again.",
@@ -107,7 +107,7 @@
     },
     "autoLaunch": {
       "openAtLogin": "Launch at Login",
-      "openAtLoginDesc": "Automatically start ChatLab when the system boots",
+      "openAtLoginDesc": "Automatically start ChatLab+ when the system boots",
       "devModeHint": "Not available in dev mode"
     },
     "closeBehavior": {
@@ -250,7 +250,7 @@
   },
   "storage": {
     "title": "Local Storage Management",
-    "description": "Manage data files stored locally by ChatLab",
+    "description": "Manage data files stored locally by ChatLab+",
     "dataLocation": {
       "title": "Data Directory",
       "description": "Customize where chat databases and vector indexes are stored",
@@ -260,7 +260,7 @@
       "reset": "Reset",
       "open": "Open",
       "serverPathHint": "Enter an absolute path that is accessible from the machine running the CLI server.",
-      "databaseConflict": "ChatLab could not verify that the chat databases with the same name are identical. Choose an empty folder to keep both copies.",
+      "databaseConflict": "ChatLab+ could not verify that the chat databases with the same name are identical. Choose an empty folder to keep both copies.",
       "migrateHint": "Chat database data is still at a legacy location. Migrate to the unified directory:",
       "ignoreMigrateHint": "Ignore",
       "migrateAction": "Migrate Now",
@@ -360,7 +360,7 @@
       "downloadSourceMirror": "HF-Mirror (China)",
       "mirrorSourceHint": "HF-Mirror is a third-party public mirror for networks in mainland China. Model files will be downloaded from hf-mirror.com.",
       "localDownloadHint": "The model downloads automatically after saving. The first download may take a while.",
-      "localRuntimeDownloadHint": "The CLI Web local-model runtime is about 370 MB. If it is not preinstalled, ChatLab installs it automatically on first use. The selected model downloads after saving.",
+      "localRuntimeDownloadHint": "The CLI Web local-model runtime is about 370 MB. If it is not preinstalled, ChatLab+ installs it automatically on first use. The selected model downloads after saving.",
       "apiTemplate": "Service Template",
       "modelName": "Model Name",
       "apiKeySaved": "Saved; leave blank to keep",
@@ -467,7 +467,7 @@
     }
   },
   "about": {
-    "title": "About ChatLab",
+    "title": "About ChatLab+",
     "description": "Chat records analysis tool",
     "version": "Version",
     "checkUpdate": "Check for Updates",
@@ -607,7 +607,7 @@
     },
     "dataSources": {
       "title": "Data Sources",
-      "desc": "Configure external data source URLs. ChatLab will automatically pull and import chat data at the specified interval.",
+      "desc": "Configure external data source URLs. ChatLab+ will automatically pull and import chat data at the specified interval.",
       "empty": "No data sources",
       "noSessions": "No import sessions. Click \"Manage Sessions\" above to add.",
       "disabled": "Paused",
@@ -666,7 +666,7 @@
     },
     "usage": {
       "title": "Usage Guide",
-      "desc": "After enabling the service, external tools can query data or push chat records to ChatLab via API. All requests require Bearer Token authentication.",
+      "desc": "After enabling the service, external tools can query data or push chat records to ChatLab+ via API. All requests require Bearer Token authentication.",
       "authHint": "Header example:",
       "docLink": "View full API documentation"
     }
@@ -703,7 +703,7 @@
   "security": {
     "lock": {
       "title": "App Lock",
-      "desc": "Protect ChatLab with a 4-digit PIN",
+      "desc": "Protect ChatLab+ with a 4-digit PIN",
       "statusOn": "Enabled",
       "statusOff": "Disabled",
       "disableBtn": "Disable App Lock",
@@ -728,7 +728,7 @@
       "startupLabel": "Require unlock on startup"
     },
     "lockScreen": {
-      "titleLocked": "ChatLab is Locked",
+      "titleLocked": "ChatLab+ is Locked",
       "placeholderPassword": "Enter 4-digit PIN",
       "btnUnlock": "Unlock",
       "verifying": "Verifying...",
