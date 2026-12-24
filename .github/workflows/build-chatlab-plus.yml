@@ -1,0 +1,232 @@
+name: Build ChatLab+ Desktop
+
+on:
+  push:
+    branches:
+      - feat/wechat-bridge
+      - main
+    tags:
+      - 'plus-v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '可选版本号 (留空则自动使用 desktop package.json 版本)'
+        required: false
+        type: string
+      publish_release:
+        description: '是否同时发布到 GitHub Releases'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-chatlab-plus-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  build-mac-arm64:
+    name: Build ChatLab+ (macOS Apple Silicon)
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm and Node.js
+        uses: pnpm/setup@v2
+        with:
+          runtime: node@24
+          install: false
+
+      - name: Verify arm64 runner
+        shell: bash
+        run: |
+          ACTUAL_ARCH="$(node -p 'process.arch')"
+          if [ "$ACTUAL_ARCH" != "arm64" ]; then
+            echo "::error::Expected arm64 runner, got $ACTUAL_ARCH"
+            exit 1
+          fi
+
+      - name: Get pnpm store directory
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+
+      - name: Setup pnpm cache
+        uses: actions/cache@v5
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ runner.os }}-arm64-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-arm64-pnpm-store-
+
+      - name: Install dependencies
+        env:
+          PNPM_CONFIG_NODE_LINKER: hoisted
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup Rust toolchain (arm64)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Setup Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/parser-native
+          key: chatlab-plus-arm64
+
+      - name: Build native parser (arm64)
+        run: pnpm --filter @openchatlab/parser-native build
+
+      - name: Verify native parser artifact
+        shell: bash
+        run: ls -la packages/parser-native/chatlab-parser-native.darwin-arm64.node
+
+      - name: Resolve build version
+        id: meta
+        shell: bash
+        run: |
+          BASE_VER="$(node -p "require('./apps/desktop/package.json').version")"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          IS_TAG=false
+          if [[ "${GITHUB_REF}" == refs/tags/plus-v* ]]; then
+            RAW="${GITHUB_REF_NAME#plus-v}"
+            VER="$RAW"
+            TAG="${GITHUB_REF_NAME}"
+            IS_TAG=true
+          elif [ -n "${{ inputs.version }}" ]; then
+            RAW="${{ inputs.version }}"
+            VER="${RAW#v}"
+            VER="${VER#plus-v}"
+            TAG="plus-v${VER}"
+          else
+            VER="${BASE_VER}-plus.${SHORT_SHA}"
+            TAG="plus-v${BASE_VER}-${SHORT_SHA}"
+          fi
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "is_tag=$IS_TAG" >> "$GITHUB_OUTPUT"
+          echo "Resolved ChatLab+ version: $VER (tag=$TAG)"
+
+      - name: Cache Electron binaries
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/Library/Caches/electron
+            ~/Library/Caches/electron-builder
+          key: ${{ runner.os }}-arm64-electron-builder-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-arm64-electron-builder-
+
+      - name: Ensure Electron-ABI better-sqlite3 & build desktop app
+        working-directory: apps/desktop
+        run: pnpm run ensure-native && pnpm run build
+
+      - name: Package ChatLab+.app (arm64)
+        working-directory: apps/desktop
+        run: pnpm exec electron-builder --mac --arm64 --config electron-builder.plus.yml -p never
+
+      - name: Verify native bindings & ad-hoc sign ChatLab+.app
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_PATH="apps/desktop/dist-plus/mac-arm64/ChatLab+.app"
+          ELECTRON_SQLITE="apps/desktop/native/better_sqlite3.node"
+          UNPACKED_SQLITE="$APP_PATH/Contents/Resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node"
+          PARSER_NATIVE="$APP_PATH/Contents/Resources/app.asar.unpacked/node_modules/@openchatlab/parser-native/chatlab-parser-native.darwin-arm64.node"
+
+          if [ ! -d "$APP_PATH" ]; then
+            echo "::error::Missing packaged app at $APP_PATH"
+            exit 1
+          fi
+          if [ ! -s "$PARSER_NATIVE" ]; then
+            echo "::error::Missing native parser in packaged app: $PARSER_NATIVE"
+            exit 1
+          fi
+          if [ -f "$UNPACKED_SQLITE" ]; then
+            cp "$ELECTRON_SQLITE" "$UNPACKED_SQLITE"
+          fi
+
+          ELECTRON_RUN_AS_NODE=1 RES_DIR="$(pwd)/$APP_PATH/Contents/Resources" \
+            "$APP_PATH/Contents/MacOS/ChatLab+" -e "
+              const path = require('node:path');
+              const { createRequire } = require('node:module');
+              const req = createRequire(path.join(process.env.RES_DIR, 'app.asar', 'package.json'));
+              const Database = req('better-sqlite3');
+              const db1 = new Database(':memory:');
+              if (db1.prepare('SELECT 42 AS v').get().v !== 42) throw new Error('default better-sqlite3 failed');
+              db1.close();
+              const db2 = new Database(':memory:', { nativeBinding: path.join(process.env.RES_DIR, 'native', 'better_sqlite3.node') });
+              if (db2.prepare('SELECT 99 AS v').get().v !== 99) throw new Error('nativeBinding better-sqlite3 failed');
+              db2.close();
+              console.log('[CI] Verified Electron-ABI better-sqlite3 OK');
+            "
+
+          codesign --force --deep --sign - "$APP_PATH"
+          codesign --verify --deep --strict "$APP_PATH"
+          echo "[CI] Ad-hoc code signature verified OK"
+
+      - name: Create distributable DMG and ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          VER="${{ steps.meta.outputs.version }}"
+          APP_PATH="apps/desktop/dist-plus/mac-arm64/ChatLab+.app"
+          OUT_DIR="apps/desktop/dist-plus/release"
+          STAGE_DIR="$RUNNER_TEMP/chatlab-plus-dmg-stage"
+          rm -rf "$OUT_DIR" "$STAGE_DIR"
+          mkdir -p "$OUT_DIR" "$STAGE_DIR"
+
+          ZIP_PATH="$OUT_DIR/ChatLab+-${VER}-mac-arm64.zip"
+          DMG_PATH="$OUT_DIR/ChatLab+-${VER}-mac-arm64.dmg"
+
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$ZIP_PATH"
+
+          ditto "$APP_PATH" "$STAGE_DIR/ChatLab+.app"
+          ln -s /Applications "$STAGE_DIR/Applications"
+          hdiutil create \
+            -volname "ChatLab+" \
+            -srcfolder "$STAGE_DIR" \
+            -ov -format UDZO \
+            "$DMG_PATH"
+
+          (cd "$OUT_DIR" && shasum -a 256 *.dmg *.zip > SHA256SUMS.txt)
+          ls -lh "$OUT_DIR"
+          cat "$OUT_DIR/SHA256SUMS.txt"
+
+      - name: Upload macOS arm64 artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: ChatLab+-mac-arm64-${{ steps.meta.outputs.version }}
+          path: |
+            apps/desktop/dist-plus/release/*.dmg
+            apps/desktop/dist-plus/release/*.zip
+            apps/desktop/dist-plus/release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release (on tag or manual release)
+        if: steps.meta.outputs.is_tag == 'true' || inputs.publish_release == true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          VER="${{ steps.meta.outputs.version }}"
+          OUT_DIR="apps/desktop/dist-plus/release"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$OUT_DIR"/*.dmg "$OUT_DIR"/*.zip "$OUT_DIR"/SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" \
+              "$OUT_DIR"/*.dmg "$OUT_DIR"/*.zip "$OUT_DIR"/SHA256SUMS.txt \
+              --title "ChatLab+ ${VER}" \
+              --notes "macOS Apple Silicon (arm64) 自动化构建产物。首次打开如提示未验证开发者，请右键打开或执行 \`xattr -dr com.apple.quarantine /Applications/ChatLab+.app\`。" \
+              --prerelease
+          fi
