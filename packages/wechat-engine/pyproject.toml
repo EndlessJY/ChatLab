@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "chatlab-wechat-engine"
+version = "0.2.0"
+description = "Bundled macOS WeChat 4.x local decryption & rich media sidecar engine for ChatLab+ (AGPL-3.0)"
+requires-python = ">=3.12"
+dependencies = [
+    "zstandard>=0.23",
+    "openpyxl>=3.1.5",
+    "cryptography>=44.0.0",
+    "segno>=1.6.6",
+    "jieba>=0.42.1",
+    "pilk>=0.2.4",
+]
+
+[project.optional-dependencies]
+build = [
+    "pyinstaller>=6.11.0",
+]
+v2t = [
+    "mlx-whisper>=0.4.3; sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wechat_export"]

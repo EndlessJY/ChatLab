@@ -71,8 +71,25 @@ try {
     RES_DIR: resourcesDir,
   })
 
+  // Verify bundled WeChat 4.x sidecar binary exists inside packaged app
+  const bundledSidecar = resolve(resourcesDir, 'wechat-engine/chatlab-wechat-engine')
+  if (!existsSync(bundledSidecar)) {
+    throw new Error(`Missing bundled WeChat sidecar binary at ${bundledSidecar}`)
+  }
+
   // Ad-hoc sign so macOS Gatekeeper / TCC treats the local bundle cleanly
   run('codesign', ['--force', '--deep', '--sign', '-', appSource])
+  run('codesign', ['--verify', '--deep', '--strict', appSource])
+
+  // Smoke-test the signed bundled WeChat sidecar inside ChatLab+.app (simulates fresh Mac)
+  run(
+    'python3',
+    [
+      '-c',
+      `import sys; sys.path.insert(0, ${JSON.stringify(resolve(desktopDir, '../../packages/wechat-engine'))}); from pathlib import Path; from build_sidecar import smoke_test_binary; smoke_test_binary(Path(${JSON.stringify(bundledSidecar)}))`,
+    ],
+    desktopDir
+  )
 
   // Replace /Applications/ChatLab+.app atomically (never touches ChatLab.app)
   if (existsSync(appTarget)) {

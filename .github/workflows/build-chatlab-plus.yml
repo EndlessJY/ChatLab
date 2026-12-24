@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: '可选版本号 (留空则自动使用 desktop package.json 版本)'
+        description: '可选版本号 (留空则自动使用根 package.json 版本)'
         required: false
         type: string
       publish_release:
@@ -43,6 +43,11 @@ jobs:
         with:
           runtime: node@24
           install: false
+
+      - name: Setup uv (Python 3.12 for bundled WeChat engine)
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
 
       - name: Verify arm64 runner
         shell: bash
@@ -88,11 +93,15 @@ jobs:
         shell: bash
         run: ls -la packages/parser-native/chatlab-parser-native.darwin-arm64.node
 
+      - name: Build self-contained WeChat 4.x sidecar binary (arm64)
+        shell: bash
+        run: python3 packages/wechat-engine/build_sidecar.py --force
+
       - name: Resolve build version
         id: meta
         shell: bash
         run: |
-          BASE_VER="$(node -p "require('./apps/desktop/package.json').version")"
+          BASE_VER="$(node -p "require('./package.json').version")"
           SHORT_SHA="${GITHUB_SHA::7}"
           IS_TAG=false
           if [[ "${GITHUB_REF}" == refs/tags/plus-v* ]]; then
@@ -132,7 +141,7 @@ jobs:
         working-directory: apps/desktop
         run: pnpm exec electron-builder --mac --arm64 --config electron-builder.plus.yml -p never
 
-      - name: Verify native bindings & ad-hoc sign ChatLab+.app
+      - name: Verify native bindings, bundled WeChat engine & ad-hoc sign ChatLab+.app
         shell: bash
         run: |
           set -euo pipefail
@@ -140,6 +149,7 @@ jobs:
           ELECTRON_SQLITE="apps/desktop/native/better_sqlite3.node"
           UNPACKED_SQLITE="$APP_PATH/Contents/Resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node"
           PARSER_NATIVE="$APP_PATH/Contents/Resources/app.asar.unpacked/node_modules/@openchatlab/parser-native/chatlab-parser-native.darwin-arm64.node"
+          WECHAT_ENGINE="$APP_PATH/Contents/Resources/wechat-engine/chatlab-wechat-engine"
 
           if [ ! -d "$APP_PATH" ]; then
             echo "::error::Missing packaged app at $APP_PATH"
@@ -147,6 +157,10 @@ jobs:
           fi
           if [ ! -s "$PARSER_NATIVE" ]; then
             echo "::error::Missing native parser in packaged app: $PARSER_NATIVE"
+            exit 1
+          fi
+          if [ ! -x "$WECHAT_ENGINE" ]; then
+            echo "::error::Missing bundled WeChat engine in packaged app: $WECHAT_ENGINE"
             exit 1
           fi
           if [ -f "$UNPACKED_SQLITE" ]; then
@@ -171,6 +185,14 @@ jobs:
           codesign --force --deep --sign - "$APP_PATH"
           codesign --verify --deep --strict "$APP_PATH"
           echo "[CI] Ad-hoc code signature verified OK"
+
+          python3 -c "
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path('packages/wechat-engine').resolve()))
+          from build_sidecar import smoke_test_binary
+          smoke_test_binary(Path('$WECHAT_ENGINE').resolve())
+          "
 
       - name: Create distributable DMG and ZIP
         shell: bash
@@ -227,6 +249,5 @@ jobs:
             gh release create "$TAG" \
               "$OUT_DIR"/*.dmg "$OUT_DIR"/*.zip "$OUT_DIR"/SHA256SUMS.txt \
               --title "ChatLab+ ${VER}" \
-              --notes "macOS Apple Silicon (arm64) 自动化构建产物。首次打开如提示未验证开发者，请右键打开或执行 \`xattr -dr com.apple.quarantine /Applications/ChatLab+.app\`。" \
-              --prerelease
+              --notes "macOS Apple Silicon (arm64) 自包含桌面安装包（已内置微信 4.x 本地读取引擎，无需额外配置 Python）。首次打开如提示未验证开发者，请右键打开或执行 \`xattr -dr com.apple.quarantine /Applications/ChatLab+.app\`。"
           fi

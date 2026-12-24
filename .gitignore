@@ -30,6 +30,10 @@ docs/.vitepress/cache/
 docs/.vitepress/dist/
 apps/cli/native/
 apps/desktop/native/
+packages/wechat-engine/.build/
+packages/wechat-engine/.venv/
+*.egg-info/
+__pycache__/
 .history/
 out
 release-config.json

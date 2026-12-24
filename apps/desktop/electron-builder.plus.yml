@@ -35,6 +35,8 @@ mac:
   extraResources:
     - from: native/better_sqlite3.node
       to: native/better_sqlite3.node
+    - from: native/wechat-engine
+      to: wechat-engine
   extendInfo:
     - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
     - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.

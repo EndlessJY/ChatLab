@@ -33,6 +33,15 @@ function expandHome(p: string): string {
   return trimmed.startsWith('~') ? path.join(os.homedir(), trimmed.slice(1)) : trimmed
 }
 
+function isExecutableFile(filePath: string): boolean {
+  if (!filePath) return false
+  try {
+    return fs.existsSync(filePath) && fs.statSync(filePath).isFile()
+  } catch {
+    return false
+  }
+}
+
 function isValidEngineDir(dirPath: string): boolean {
   if (!dirPath) return false
   return fs.existsSync(path.join(dirPath, 'src', 'wechat_export', 'server.py'))
@@ -65,38 +74,85 @@ export class WeChatSidecarManager {
     this.sidecarConfigDir = sidecarConfigDir ?? null
   }
 
-  resolveEnginePaths(): { engineDir: string | null; pythonPath: string | null } {
+  resolveEnginePaths(): {
+    engineDir: string | null
+    pythonPath: string | null
+    bundledBinaryPath: string | null
+  } {
     const cfg = this.store.getConfig()
     const envDir = process.env.CHATLAB_WECHAT_EXPORT_DIR || ''
+    const explicitPy = expandHome(cfg.pythonExecutable) || expandHome(process.env.CHATLAB_WECHAT_EXPORT_PYTHON || '')
     const home = os.homedir()
-    const candidates = [
-      expandHome(cfg.wechatExportDir),
-      expandHome(envDir),
-      path.resolve(process.cwd(), '../wechat-export'),
-      path.join(home, 'Documents', 'AIGC', 'wechat-export'),
-      path.join(home, 'wechat-export'),
+
+    // 1. User-configured external engine override (supports custom venvs e.g. with mlx-whisper)
+    const explicitDirs = [expandHome(cfg.wechatExportDir), expandHome(envDir)].filter(Boolean)
+    for (const candidate of explicitDirs) {
+      if (isValidEngineDir(candidate)) {
+        const py =
+          explicitPy && isExecutableFile(explicitPy)
+            ? explicitPy
+            : isExecutableFile(path.join(candidate, '.venv', 'bin', 'python3'))
+              ? path.join(candidate, '.venv', 'bin', 'python3')
+              : null
+        if (py) {
+          return { engineDir: candidate, pythonPath: py, bundledBinaryPath: null }
+        }
+      }
+      const binInDir = path.join(candidate, 'chatlab-wechat-engine')
+      if (isExecutableFile(binInDir)) {
+        return { engineDir: candidate, pythonPath: binInDir, bundledBinaryPath: binInDir }
+      }
+    }
+
+    // 2. Built-in self-contained binary packaged inside ChatLab+.app (zero-config on fresh Macs)
+    const resourcesPath = (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath
+    const bundledCandidates = [
+      expandHome(process.env.CHATLAB_WECHAT_ENGINE_BIN || ''),
+      resourcesPath ? path.join(resourcesPath, 'wechat-engine', 'chatlab-wechat-engine') : '',
+      path.resolve(process.cwd(), 'native', 'wechat-engine', 'chatlab-wechat-engine'),
+      path.resolve(process.cwd(), 'apps', 'desktop', 'native', 'wechat-engine', 'chatlab-wechat-engine'),
     ].filter(Boolean)
 
+    for (const binPath of bundledCandidates) {
+      if (isExecutableFile(binPath)) {
+        return {
+          engineDir: path.dirname(binPath),
+          pythonPath: binPath,
+          bundledBinaryPath: binPath,
+        }
+      }
+    }
+
+    // 3. Fallback to workspace / sibling source directories (dev mode)
+    const fallbackDirs = [
+      path.resolve(process.cwd(), 'packages', 'wechat-engine'),
+      path.resolve(process.cwd(), '..', '..', 'packages', 'wechat-engine'),
+      path.resolve(process.cwd(), '..', 'wechat-export'),
+      path.join(home, 'wechat-export'),
+    ]
+
     let engineDir: string | null = null
-    for (const candidate of candidates) {
+    for (const candidate of fallbackDirs) {
       if (isValidEngineDir(candidate)) {
         engineDir = candidate
         break
       }
     }
 
-    const explicitPy = expandHome(cfg.pythonExecutable) || expandHome(process.env.CHATLAB_WECHAT_EXPORT_PYTHON || '')
     let pythonPath: string | null = null
-    if (explicitPy && fs.existsSync(explicitPy)) {
+    if (explicitPy && isExecutableFile(explicitPy)) {
       pythonPath = explicitPy
     } else if (engineDir) {
       const venvPy = path.join(engineDir, '.venv', 'bin', 'python3')
-      if (fs.existsSync(venvPy)) {
+      const buildVenvPy = path.join(engineDir, '.build', 'venv', 'bin', 'python3')
+      if (isExecutableFile(venvPy)) {
         pythonPath = venvPy
+      } else if (isExecutableFile(buildVenvPy)) {
+        pythonPath = buildVenvPy
       }
     }
 
-    return { engineDir, pythonPath }
+    return { engineDir, pythonPath, bundledBinaryPath: null }
   }
 
   isRunning(): boolean {
@@ -104,8 +160,8 @@ export class WeChatSidecarManager {
   }
 
   async getStatus(probeEngine = false): Promise<WeChatSidecarStatus> {
-    const { engineDir, pythonPath } = this.resolveEnginePaths()
-    const available = Boolean(engineDir && pythonPath && process.platform === 'darwin')
+    const { engineDir, pythonPath, bundledBinaryPath } = this.resolveEnginePaths()
+    const available = Boolean((bundledBinaryPath || (engineDir && pythonPath)) && process.platform === 'darwin')
     const externalAppRunning = detectExternalWeChatExportApp()
 
     let engineStatus: Record<string, unknown> | null = null
@@ -157,10 +213,10 @@ export class WeChatSidecarManager {
       throw new Error(msg)
     }
 
-    const { engineDir, pythonPath } = this.resolveEnginePaths()
-    if (!engineDir || !pythonPath) {
+    const { engineDir, pythonPath, bundledBinaryPath } = this.resolveEnginePaths()
+    if (!bundledBinaryPath && (!engineDir || !pythonPath)) {
       const msg =
-        'WeChat 4.x sidecar engine not found. Configure wechat-export path in Settings -> WeChat 4.x Direct Bridge.'
+        'WeChat 4.x sidecar engine not found. Reinstall ChatLab+ or configure an external wechat-engine directory.'
       this.lastError = msg
       throw new Error(msg)
     }
@@ -174,7 +230,9 @@ export class WeChatSidecarManager {
     const env: NodeJS.ProcessEnv = {
       ...process.env,
       PYTHONUNBUFFERED: '1',
-      PYTHONPATH: path.join(engineDir, 'src'),
+    }
+    if (!bundledBinaryPath && engineDir) {
+      env.PYTHONPATH = path.join(engineDir, 'src')
     }
 
     // Keep all sidecar decrypted DB & media caches inside ChatLab's managed cache directory
@@ -193,17 +251,22 @@ export class WeChatSidecarManager {
       }
     }
 
-    appLogger.info('wechat-bridge', 'Starting WeChat 4.x sidecar process', { engineDir })
+    const spawnCmd = bundledBinaryPath || pythonPath!
+    const spawnArgs = bundledBinaryPath
+      ? ['serve', '--port', '0', '--ready-file', readyFile, '--parent-pid', String(process.pid)]
+      : ['-m', 'wechat_export', 'serve', '--port', '0', '--ready-file', readyFile, '--parent-pid', String(process.pid)]
+    const spawnCwd = bundledBinaryPath ? path.dirname(bundledBinaryPath) : engineDir!
 
-    const child = spawn(
-      pythonPath,
-      ['-m', 'wechat_export', 'serve', '--port', '0', '--ready-file', readyFile, '--parent-pid', String(process.pid)],
-      {
-        cwd: engineDir,
-        env,
-        stdio: ['ignore', 'pipe', 'pipe'],
-      }
-    )
+    appLogger.info('wechat-bridge', 'Starting WeChat 4.x sidecar process', {
+      mode: bundledBinaryPath ? 'bundled' : 'python',
+      engineDir: spawnCwd,
+    })
+
+    const child = spawn(spawnCmd, spawnArgs, {
+      cwd: spawnCwd,
+      env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
 
     this.child = child
     let stderrTail = ''

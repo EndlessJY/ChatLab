@@ -7,12 +7,13 @@
   "main": "./out/main/index.js",
   "scripts": {
     "ensure-native": "node scripts/ensure-native.mjs",
+    "ensure-wechat-engine": "python3 ../../packages/wechat-engine/build_sidecar.py",
     "restore-node-abi": "node scripts/restore-node-abi.mjs",
     "dev": "node scripts/ensure-native.mjs && electron-vite dev",
     "preview": "node scripts/ensure-native.mjs && electron-vite preview",
     "build": "electron-vite build && node ../../scripts/check-build-artifacts.mjs desktop",
     "build:mac": "node scripts/ensure-native.mjs && pnpm run build && node scripts/build-app.mjs --mac",
-    "install:mac": "node scripts/ensure-native.mjs && pnpm run build && node scripts/install-local-mac.mjs",
+    "install:mac": "node scripts/ensure-native.mjs && pnpm run ensure-wechat-engine && pnpm run build && node scripts/install-local-mac.mjs",
     "build:win": "node scripts/ensure-native.mjs && pnpm run build && node scripts/build-app.mjs --win"
   },
   "dependencies": {
