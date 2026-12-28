@@ -15,7 +15,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import Iterable
 
-from wechat_export.cache import DecryptedDbCache
+from wechat_export.cache import DecryptedDbCache, source_signature
 from wechat_export.crypto import SQLCIPHER4_PARAMS, SQLCipherParams
 from wechat_export.decrypt import decrypt_database
 from wechat_export.media_index import MediaIndex
@@ -177,14 +177,18 @@ class WeChatDBReader:
         self.params = params
         self._tmp_dir: Path | None = None
         self._decrypted_cache: dict[Path, Path] = {}
-        self._broken_media: dict[Path, Exception] = {}
+        self._source_sigs: dict[Path, tuple[int, int, int, int]] = {}
+        self._broken_media: dict[Path, tuple[tuple[int, int, int, int], Exception]] = {}
         self._db_cache = cache if cache is not None else (DecryptedDbCache(self_wxid or str(self.db_storage_dir)) if use_cache else None)
-        self.media_index = MediaIndex(self.db_storage_dir, self._open_readonly)
+        self.media_index = MediaIndex(self.db_storage_dir, self._open_readonly, use_cache=self._db_cache is not None)
         self._avatars_loaded = False
         self._avatar_cache: dict[str, bytes] = {}
+        self._avatar_source_sig: tuple[int, int, int, int] | None = None
         self._contacts_cache: list[Contact] | None = None
         self._name_map_cache: dict[str, str] | None = None
+        self._contacts_source_sig: tuple[int, int, int, int] | None = None
         self._talker_shards_cache: dict[str, list[Path]] = {}
+        self._shards_snapshot: tuple[tuple[Path, tuple[int, int, int, int]], ...] | None = None
 
     def __enter__(self) -> WeChatDBReader:
         tmp = Path(tempfile.mkdtemp(prefix="wechat_export_work_"))
@@ -199,8 +203,11 @@ class WeChatDBReader:
         if self._tmp_dir is not None:
             shutil.rmtree(self._tmp_dir, ignore_errors=True)
             self._tmp_dir = None
-            self._decrypted_cache.clear()
-            self._broken_media.clear()
+        self._decrypted_cache.clear()
+        self._source_sigs.clear()
+        self._broken_media.clear()
+        self._talker_shards_cache.clear()
+        self._shards_snapshot = None
 
     def _ensure_work_dir(self) -> Path:
         if self._tmp_dir is None:
@@ -211,17 +218,23 @@ class WeChatDBReader:
 
     def _decrypt_cached(self, enc_db_path: Path) -> Path:
         enc_db_path = enc_db_path.resolve()
-        if enc_db_path in self._decrypted_cache:
-            return self._decrypted_cache[enc_db_path]
 
         if self._db_cache is not None:
+            sig = source_signature(enc_db_path)
+            cached = self._decrypted_cache.get(enc_db_path)
+            if cached is not None and self._source_sigs.get(enc_db_path) == sig and cached.is_file():
+                return cached
             out_db = self._db_cache.get_or_decrypt(
                 enc_db_path,
                 self._passphrase,
                 params=self.params,
             )
             self._decrypted_cache[enc_db_path] = out_db
+            self._source_sigs[enc_db_path] = sig
             return out_db
+
+        if enc_db_path in self._decrypted_cache:
+            return self._decrypted_cache[enc_db_path]
 
         work_dir = self._ensure_work_dir()
         rel_hash = hashlib.sha256(str(enc_db_path).encode("utf-8")).hexdigest()[:12]
@@ -255,12 +268,13 @@ class WeChatDBReader:
         return conn
 
     def list_contacts(self, category: str | None = None) -> list[Contact]:
-        """读取 `contact/contact.db` 中的联系人列表（内存缓存，避免重复解 protobuf）。"""
-        if self._contacts_cache is not None:
+        """读取 `contact/contact.db` 中的联系人列表（内存缓存，源库变更时自动失效）。"""
+        contact_db = self.db_storage_dir / "contact" / "contact.db"
+        contact_sig = source_signature(contact_db) if self._db_cache is not None and contact_db.is_file() else None
+        if self._contacts_cache is not None and (self._db_cache is None or self._contacts_source_sig == contact_sig):
             if category is None:
                 return self._contacts_cache
             return [c for c in self._contacts_cache if c.category == category]
-        contact_db = self.db_storage_dir / "contact" / "contact.db"
         if not contact_db.is_file():
             return []
 
@@ -312,16 +326,25 @@ class WeChatDBReader:
                 contacts.append(contact)
             self._contacts_cache = contacts
             self._name_map_cache = {c.username: c.display_name for c in contacts}
+            self._contacts_source_sig = contact_sig
             if category is None:
                 return contacts
             return [c for c in contacts if c.category == category]
 
     def get_name_map(self) -> dict[str, str]:
-        if self._name_map_cache is None:
+        if self._db_cache is not None:
+            self.list_contacts()
+        elif self._name_map_cache is None:
             self.list_contacts()
         return self._name_map_cache or {}
 
     def _shards_for_talker(self, talker: str) -> list[Path]:
+        if self._db_cache is not None:
+            all_shards = self.list_message_shards(include_biz=True)
+            snapshot = tuple((p.resolve(), source_signature(p)) for p in all_shards)
+            if self._shards_snapshot != snapshot:
+                self._talker_shards_cache.clear()
+                self._shards_snapshot = snapshot
         if talker in self._talker_shards_cache:
             return self._talker_shards_cache[talker]
         table = msg_table_name(talker)
@@ -603,9 +626,14 @@ class WeChatDBReader:
         """从 `head_image/head_image.db` 读取指定用户的本地头像字节（PNG/JPG）。"""
         if not username:
             return None
+        head_db = self.db_storage_dir / "head_image" / "head_image.db"
+        head_sig = source_signature(head_db) if self._db_cache is not None and head_db.is_file() else None
+        if self._db_cache is not None and self._avatars_loaded and self._avatar_source_sig != head_sig:
+            self._avatars_loaded = False
+            self._avatar_cache.clear()
         if not self._avatars_loaded:
             self._avatars_loaded = True
-            head_db = self.db_storage_dir / "head_image" / "head_image.db"
+            self._avatar_source_sig = head_sig
             if head_db.is_file():
                 try:
                     with closing(self._open_readonly(head_db)) as conn:
@@ -725,14 +753,18 @@ class WeChatDBReader:
         """
         error: Exception | None = None
         for shard in self.list_media_shards():
-            if shard in self._broken_media:
-                error = self._broken_media[shard]
+            sig = source_signature(shard) if self._db_cache is not None else (-1, -1, -1, -1)
+            broken = self._broken_media.get(shard)
+            if broken is not None and broken[0] == sig:
+                error = broken[1]
                 continue
             try:
                 data = self._query_voice(shard, message)
             except Exception as exc:
-                self._broken_media[shard] = error = exc
+                self._broken_media[shard] = (sig, exc)
+                error = exc
                 continue
+            self._broken_media.pop(shard, None)
             if data:
                 return data
         if error is not None:

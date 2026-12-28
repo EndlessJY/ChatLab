@@ -16,6 +16,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from wechat_export.cache import source_signature
+
 
 @dataclass(slots=True)
 class HardlinkRecord:
@@ -69,12 +71,16 @@ class MediaIndex:
         self,
         db_storage_dir: Path,
         open_readonly: Callable[[Path], sqlite3.Connection],
+        *,
+        use_cache: bool = False,
     ) -> None:
         self.db_storage_dir = Path(db_storage_dir)
         self.account_root = self.db_storage_dir.parent
         self.msg_dir = self.account_root / "msg"
         self._open_readonly = open_readonly
+        self._use_cache = use_cache
         self._loaded = False
+        self._hardlink_sig: tuple[int, int, int, int] | None = None
         self._images: dict[str, list[HardlinkRecord]] = {}
         self._videos: dict[str, list[HardlinkRecord]] = {}
         self._files: dict[str, list[HardlinkRecord]] = {}
@@ -82,16 +88,22 @@ class MediaIndex:
         self._global_attach_loaded = False
         self._global_attach_index: dict[str, list[Path]] = {}
         self._emoticon_loaded = False
+        self._emoticon_sig: tuple[int, int, int, int] | None = None
         self._emoticon_captions: dict[str, str] = {}
         self._emoticon_urls: dict[str, str] = {}
         self._emoticon_files_loaded = False
         self._emoticon_files: dict[str, Path] = {}
 
     def _ensure_loaded(self) -> None:
-        if self._loaded:
+        hl_db = self.db_storage_dir / "hardlink" / "hardlink.db"
+        hl_sig = source_signature(hl_db) if self._use_cache and hl_db.is_file() else None
+        if self._loaded and (not self._use_cache or self._hardlink_sig == hl_sig):
             return
         self._loaded = True
-        hl_db = self.db_storage_dir / "hardlink" / "hardlink.db"
+        self._hardlink_sig = hl_sig
+        self._images.clear()
+        self._videos.clear()
+        self._files.clear()
         if not hl_db.is_file():
             return
         try:
@@ -128,10 +140,14 @@ class MediaIndex:
             return
 
     def _ensure_emoticon_loaded(self) -> None:
-        if self._emoticon_loaded:
+        emo_db = self.db_storage_dir / "emoticon" / "emoticon.db"
+        emo_sig = source_signature(emo_db) if self._use_cache and emo_db.is_file() else None
+        if self._emoticon_loaded and (not self._use_cache or self._emoticon_sig == emo_sig):
             return
         self._emoticon_loaded = True
-        emo_db = self.db_storage_dir / "emoticon" / "emoticon.db"
+        self._emoticon_sig = emo_sig
+        self._emoticon_captions.clear()
+        self._emoticon_urls.clear()
         if not emo_db.is_file():
             return
         try:
@@ -185,11 +201,11 @@ class MediaIndex:
                         self._emoticon_files[key] = f
         return self._emoticon_files.get(md5.lower())
 
-    def _get_talker_attach_index(self, talker: str) -> dict[str, list[Path]]:
+    def _get_talker_attach_index(self, talker: str, *, force_refresh: bool = False) -> dict[str, list[Path]]:
         tmd5 = hashlib.md5(talker.encode("utf-8")).hexdigest() if talker else ""
         if not tmd5:
             return {}
-        if tmd5 in self._talker_attach_cache:
+        if not force_refresh and tmd5 in self._talker_attach_cache:
             return self._talker_attach_cache[tmd5]
         index: dict[str, list[Path]] = {}
         tdir = self.msg_dir / "attach" / tmd5
@@ -253,6 +269,14 @@ class MediaIndex:
                     continue
                 for p in idx.get(key[:32], []):
                     _add(p)
+            # 若常驻缓存未命中或仅有缩略图，重扫一次当前会话 attach 目录以发现新接收的图片/原图
+            if self._use_cache and (not paths or _image_quality_tag(sorted(paths, key=_variant_rank)[0]) == "thumb"):
+                idx = self._get_talker_attach_index(talker, force_refresh=True)
+                for key in (packed_hex.lower(), md5.lower()):
+                    if not key:
+                        continue
+                    for p in idx.get(key[:32], []):
+                        _add(p)
 
         # 2. 匹配 hardlink.db（覆盖跨会话去重与历史迁移图，同时尝试 _h/_h_m/plain/_m 升级）
         if md5 or packed_hex:

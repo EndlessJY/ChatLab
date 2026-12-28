@@ -43,6 +43,14 @@ def _file_sig(path: Path) -> tuple[int, int]:
         return (-1, -1)
 
 
+def source_signature(enc_db_path: Path) -> tuple[int, int, int, int]:
+    """返回加密库及其 `-wal` 的轻量文件签名 `(db_size, db_mtime_ns, wal_size, wal_mtime_ns)`。"""
+    resolved = Path(enc_db_path).resolve()
+    db_size, db_mtime = _file_sig(resolved)
+    wal_size, wal_mtime = _file_sig(Path(f"{resolved}-wal"))
+    return (db_size, db_mtime, wal_size, wal_mtime)
+
+
 def _ensure_dir_0700(path: Path) -> None:
     path.mkdir(parents=True, exist_ok=True)
     os.chmod(path, 0o700)
@@ -151,6 +159,8 @@ class DecryptedDbCache:
                 )
                 os.chmod(tmp_out, 0o600)
                 os.replace(tmp_out, cached_path)
+                Path(f"{cached_path}-wal").unlink(missing_ok=True)
+                Path(f"{cached_path}-shm").unlink(missing_ok=True)
                 entries[key] = sig
                 self._save_manifest(entries)
                 return cached_path
